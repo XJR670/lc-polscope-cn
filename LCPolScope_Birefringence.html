@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC-PolScope — 偏振态与双折射</title>
+<style>
+:root{--bg:#0B1020;--panel:#151B30;--panel2:#101A30;--ink:#FFFFFF;--mut:#9AA6C4;--cy:#22D3EE;--mag:#F472B6;--am:#FBBF24;--green:#3CE0A6;--hair:#27304F;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;}
+.wrap{max-width:980px;margin:0 auto;padding:30px 20px 70px;}
+.eyebrow{color:var(--cy);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin:0 0 6px;}
+h1{font-size:26px;margin:0 0 6px;font-weight:800;}
+.lede{color:var(--mut);font-size:14.5px;margin:0 0 16px;}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#0c1322;}
+.controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:16px 0 6px;}
+.controls label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:7px;min-width:220px;}
+.controls label .v{color:var(--ink);font-weight:600;}
+input[type=range]{accent-color:var(--cy);width:100%;}
+button{background:var(--panel2);color:var(--ink);border:1px solid var(--hair);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;}
+button:hover{border-color:var(--cy);}
+button[aria-pressed=true]{border-color:var(--cy);color:var(--cy);}
+.readout{font-size:13.5px;color:var(--mut);margin-top:10px;}
+.readout b{color:var(--ink);}
+footer{color:var(--mut);font-size:12.5px;margin-top:22px;}
+footer a{color:var(--am);text-decoration:none;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+</style></head>
+<body><div class="wrap">
+<div class="eyebrow">LC-PolScope &middot; 偏振光显微术</div>
+<h1>偏振态如何读出双折射</h1>
+<p class="lede"><b>为什么重要：</b>普通偏光显微镜只能显示某物是双折射的，却无法读出它到底有<b>多少</b>延迟量、慢轴<b>指向哪个方向</b>。LC-PolScope 通过用圆偏振光照亮样品、并让一个液晶补偿器<b>循环改变偏振态</b>来解决这一问题。仅靠圆偏振光只能反映延迟量的大小，却对方向不敏感；加上补偿器在不同方位角上的&ldquo;摆动&rdquo;，相机光强随之调制——其<b>振幅给出延迟量</b>，<b>相位给出慢轴角度</b>。设定一个样品，然后扫描补偿器。</p>
+<canvas id="cv" width="900" height="440" aria-hidden="true"></canvas>
+<h2 class="sr-only">圆偏振照明加上一个方位角为 alpha 的补偿器偏置，穿过双折射样品与圆检偏器；光强随 alpha 呈正弦变化，其振幅编码延迟量，相位编码慢轴方位角。</h2>
+<div class="controls">
+  <label><span>样品延迟量 &Gamma; &nbsp;<span class="v" id="vG">40&deg;</span></span><input type="range" id="G" min="0" max="180" value="40"></label>
+  <label><span>样品慢轴 &phi; &nbsp;<span class="v" id="vP">60&deg;</span></span><input type="range" id="P" min="0" max="179" value="60"></label>
+  <label><span>补偿器设置 &alpha; &nbsp;<span class="v" id="vA">25&deg;</span></span><input type="range" id="A" min="0" max="179" value="25"></label>
+  <button id="swing" aria-pressed="true">补偿器摆动：开</button>
+  <button id="sweep" aria-pressed="false">自动扫描 &alpha;：关</button>
+</div>
+<div class="readout">由 &alpha; 扫描测得 &mdash; 延迟量 &approx; <b id="rG">&mdash;</b>，慢轴 &approx; <b id="rP">&mdash;</b>。 <span id="note"></span></div>
+<!--lcnav--><div role="navigation" aria-label="LC-PolScope 指南" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:28px 0 10px;padding:12px 14px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(15,23,42,.55);font-size:13.5px;line-height:1.9;color:#cbd5e1;"><b style="color:#fff;white-space:nowrap;">LC-PolScope 指南</b><span aria-current="page" style="white-space:nowrap;color:#fff;font-weight:600;">1. 偏振态</span><a href="LCPolScope_Concepts.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">2. 概念交互</a><a href="LCPolScope_Simulator.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">3. 我们仪器的模拟器</a><a href="LCPolScope_Settings.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">4. 设置、校准与背景</a><a href="LCPolScope_Image_Workflow.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">5. 成像与识别错误</a><a href="LCPolScope_QPSC_Walkthrough.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">6. 操作员手册（QPSC）</a><a href="LCPolScope_QPSC_Troubleshooting.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">7. 见此现象，查此原因</a><a href="lc-polscope/" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">8. 物理模拟器与实验指南</a></div><!--/lcnav-->
+<footer>模型：琼斯矩阵运算 &mdash; 圆偏振照明 &rarr; 补偿器偏置（在方位角 &alpha; 处摆动 &chi;）&rarr; 样品延迟器 &rarr; 圆检偏器。参考文献：Oldenbourg &amp; Mei，<a href="https://doi.org/10.1111/j.1365-2818.1995.tb03669.x">J. Microsc. 180:140 (1995)</a>；Shribak &amp; Oldenbourg，<a href="https://doi.org/10.1364/AO.42.003009">Appl. Opt. 42:3009 (2003)</a>；<a href="https://openpolscope.org/docs/Pol-Acquisition-Manual-3.0.pdf">OpenPolScope 手册</a>。</footer>
+</div>
+<script>
+(function(){
+ var cv=document.getElementById('cv'),x=cv.getContext('2d');
+ var Gs=document.getElementById('G'),Ps=document.getElementById('P'),As=document.getElementById('A');
+ var vG=document.getElementById('vG'),vP=document.getElementById('vP'),vA=document.getElementById('vA');
+ var swBtn=document.getElementById('swing'),swpBtn=document.getElementById('sweep');
+ var rG=document.getElementById('rG'),rP=document.getElementById('rP'),note=document.getElementById('note');
+ var CY='#22D3EE',MAG='#F472B6',AM='#FBBF24',GREEN='#3CE0A6',MUT='#9AA6C4',INK='#e8edf8';
+ var swing=true, sweep=false, t=0, asweep=0;
+ swBtn.onclick=function(){swing=!swing;swBtn.setAttribute('aria-pressed',swing);swBtn.textContent='补偿器摆动：'+(swing?'开':'关');};
+ swpBtn.onclick=function(){sweep=!sweep;swpBtn.setAttribute('aria-pressed',sweep);swpBtn.textContent='自动扫描 α：'+(sweep?'开':'关');};
+ var SWING=0.5;  // 弧度，补偿器摆动幅度 chi
+ // ---- 复数运算辅助函数 ----
+ function cm(a,b){return [a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]];}
+ function csc(a,s){return [a[0]*s,a[1]*s];}
+ function cad(a,b){return [a[0]+b[0],a[1]+b[1]];}
+ // 对复数 2-矢量 v=[v0,v1] 施加延迟器（延迟量 d，快轴 th）
+ function applyRet(v,d,th){
+   var c=Math.cos(th),s=Math.sin(th);
+   var a0=cad(csc(v[0],c),csc(v[1],s));      // Rot(-th)
+   var a1=cad(csc(v[0],-s),csc(v[1],c));
+   var p=d/2;
+   var b0=cm(a0,[Math.cos(p),-Math.sin(p)]); // e^{-ip}
+   var b1=cm(a1,[Math.cos(p), Math.sin(p)]); // e^{+ip}
+   var o0=cad(csc(b0,c),csc(b1,-s));         // Rot(th)
+   var o1=cad(csc(b0,s),csc(b1,c));
+   return [o0,o1];
+ }
+ var R0=[[1/Math.SQRT2,0],[0,1/Math.SQRT2]]; // 右旋圆偏振 [1/√2, i/√2]
+ var Rin=[[1/Math.SQRT2,0],[0,1/Math.SQRT2]];
+ function illum(chi,al){ return applyRet([[1/Math.SQRT2,0],[0,1/Math.SQRT2]],chi,al); }
+ function inten(G,phi,chi,al){
+   var v=applyRet([[1/Math.SQRT2,0],[0,1/Math.SQRT2]],chi,al); // 右旋圆偏振上的偏置
+   v=applyRet(v,G,phi);                                         // 样品
+   // <L|v>，其中 L = [1/√2, -i/√2]; conj(L)=[1/√2, i/√2]
+   var p=cad(csc(v[0],1/Math.SQRT2), cm(v[1],[0,1/Math.SQRT2]));
+   return p[0]*p[0]+p[1]*p[1];
+ }
+ function curve(G,phi,chi){ var arr=[]; for(var a=0;a<180;a+=3){ arr.push(inten(G,phi,chi,a*Math.PI/180)); } return arr; }
+ function reconstruct(G,phi,chi){
+   var Ss=0,Sc=0,n=0,off=0,arr=[];
+   for(var a=0;a<180;a+=2){var I=inten(G,phi,chi,a*Math.PI/180);arr.push(I);off+=I;n++;}
+   off/=n;
+   for(var i=0,a=0;a<180;a+=2,i++){var ph=2*a*Math.PI/180;Ss+=(arr[i]-off)*Math.sin(ph);Sc+=(arr[i]-off)*Math.cos(ph);}
+   Ss*=2/n; Sc*=2/n;
+   var amp=Math.hypot(Ss,Sc);
+   var azim=((0.5*Math.atan2(Ss,Sc))*180/Math.PI+180)%180;
+   // amp = k*sin(G)*sin(chi); 反演（k 由极值给出）~ 用 sin(chi)
+   var Gr=Math.asin(Math.min(1,amp/Math.max(1e-6,0.5*Math.sin(chi))))*180/Math.PI;
+   return {amp:amp,azim:azim,off:off,Gr:Gr};
+ }
+ function L(a,b,c,d,col,w,al){x.save();x.globalAlpha=al==null?1:al;x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.restore();}
+ function T(tx,ty,s,col,sz,ha){x.fillStyle=col||MUT;x.font=(sz||12)+'px system-ui,sans-serif';x.textAlign=ha||'center';x.fillText(s,tx,ty);x.textAlign='start';}
+ function draw(){
+  t+=0.04; if(sweep){asweep=(asweep+0.4)%180; As.value=Math.round(asweep);}
+  var G=+Gs.value*Math.PI/180, phi=+Ps.value*Math.PI/180, al=+As.value*Math.PI/180;
+  var chi=swing?SWING:0;
+  vG.innerHTML=Gs.value+'&deg;'; vP.innerHTML=Ps.value+'&deg;'; vA.innerHTML=As.value+'&deg;';
+  x.clearRect(0,0,900,440);x.fillStyle='#0c1322';x.fillRect(0,0,900,440);
+  // ===== 样品面板 =====
+  var sx=110,sy=110;
+  T(110,32,'样品',INK,14);
+  x.save();x.strokeStyle='#33405c';x.lineWidth=1.2;x.strokeRect(35,45,150,150);x.restore();
+  // 双折射物体
+  x.save();x.beginPath();x.arc(sx,sy,42,0,7);x.fillStyle='rgba(110,150,210,.18)';x.fill();x.strokeStyle='#41527a';x.lineWidth=1.5;x.stroke();x.restore();
+  // 慢轴双向箭头，方位角为 phi（长度/颜色 ~ 延迟量）
+  var rr=18+24*(+Gs.value/180);
+  var dx=Math.cos(phi),dy=-Math.sin(phi);
+  L(sx-rr*dx,sy-rr*dy,sx+rr*dx,sy+rr*dy,MAG,3,1);
+  function head(cx,cy,ddx,ddy){x.fillStyle=MAG;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx-7*ddx-4*ddy,cy-7*ddy+4*ddx);x.lineTo(cx-7*ddx+4*ddy,cy-7*ddy-4*ddx);x.closePath();x.fill();}
+  head(sx+rr*dx,sy+rr*dy,dx,dy);head(sx-rr*dx,sy-rr*dy,-dx,-dy);
+  T(110,212,'慢轴 φ，延迟量 Γ',MUT,11);
+  // ===== 照明偏振面板 =====
+  T(110,250,'照明偏振',INK,14);
+  var ix=110,iy=330,iR=52;
+  x.save();x.strokeStyle='#33405c';x.lineWidth=1.2;x.strokeRect(35,265,150,140);x.restore();
+  x.globalAlpha=.5;L(ix-iR,iy,ix+iR,iy,MUT,1,1);L(ix,iy-iR,ix,iy+iR,MUT,1,1);x.globalAlpha=1;
+  // 照明琼斯态 ret(chi,al)*Rcirc 描出的椭圆
+  var st=illum(chi,al);
+  x.beginPath();var first=true;
+  for(var th2=0;th2<=6.30;th2+=0.12){
+    var ph=[Math.cos(th2),Math.sin(th2)];
+    var ex=cm(st[0],ph)[0], ey=cm(st[1],ph)[0];
+    var px=ix+ex*iR*0.95, py=iy-ey*iR*0.95;
+    if(first){x.moveTo(px,py);first=false;}else x.lineTo(px,py);
+  }
+  x.closePath();x.strokeStyle=CY;x.lineWidth=2;x.stroke();
+  // 动画电场点
+  var ph0=[Math.cos(t*1.5),Math.sin(t*1.5)];
+  var ex=cm(st[0],ph0)[0], ey=cm(st[1],ph0)[0];
+  x.fillStyle=CY;x.beginPath();x.arc(ix+ex*iR*0.95,iy-ey*iR*0.95,4,0,7);x.fill();
+  T(110,418,swing?'圆偏振 + 在 α 处加偏置':'仅圆偏振',CY,11);
+  // ===== 相机 =====
+  T(300,32,'相机',INK,14);
+  var I=inten(G,phi,chi,al);
+  var cx=300,cy=120,cr=58;
+  x.save();x.beginPath();x.arc(cx,cy,cr,0,7);x.fillStyle='#05080f';x.fill();x.strokeStyle='#22304e';x.lineWidth=1.5;x.stroke();x.clip();
+  var b=Math.max(0,Math.min(1,I));
+  x.fillStyle='rgba(34,211,238,'+(0.12+0.88*b)+')';x.fillRect(cx-cr,cy-cr,2*cr,2*cr);
+  x.restore();
+  T(300,200,'光强 = '+(b*100|0)+'%',MUT,12);
+  // 重建读数
+  var rec=reconstruct(G,phi,SWING);
+  T(300,250,'重建结果',INK,13);
+  T(300,272,'延迟量 ≈ '+(rec.Gr.toFixed(0))+'°',GREEN,12);
+  T(300,290,'慢轴 ≈ '+(rec.azim.toFixed(0))+'°',GREEN,12);
+  rG.innerHTML=rec.Gr.toFixed(0)+'&deg;'; rP.innerHTML=rec.azim.toFixed(0)+'&deg;';
+  // ===== 光强 vs alpha 图 =====
+  var px0=440,py0=60,pw=430,ph=320;
+  T(px0+pw/2,40,'相机光强 vs 补偿器设置 α',INK,13);
+  x.strokeStyle='#22304e';x.lineWidth=1;x.strokeRect(px0,py0,pw,ph);
+  // 坐标轴标签
+  T(px0+pw/2,py0+ph+22,'补偿器方位角 α（0–180°）',MUT,11);
+  x.save();x.translate(px0-22,py0+ph/2);x.rotate(-Math.PI/2);T(0,0,'光强',MUT,11);x.restore();
+  var cur=curve(G,phi,chi);
+  // y 轴刻度：固定 0..1
+  function X(a){return px0+ (a/180)*pw;}
+  function Y(v){return py0+ph - Math.max(0,Math.min(1,v))*ph;}
+  // 网格
+  x.globalAlpha=.5;for(var gy=0;gy<=1;gy+=0.25){L(px0,Y(gy),px0+pw,Y(gy),'#1b2740',1,1);}x.globalAlpha=1;
+  // 曲线
+  x.beginPath();for(var i=0;i<cur.length;i++){var a=i*3;var xx=X(a),yy=Y(cur[i]);if(i===0)x.moveTo(xx,yy);else x.lineTo(xx,yy);}
+  x.strokeStyle=CY;x.lineWidth=2.5;x.stroke();
+  // 当前 alpha 标记
+  var mx=X(+As.value);
+  L(mx,py0,mx,py0+ph,AM,1.5,.8);
+  x.fillStyle=AM;x.beginPath();x.arc(mx,Y(I),5,0,7);x.fill();
+  T(mx,py0-4,'α='+As.value+'°',AM,11);
+  // 振幅 + 相位标注（仅在摆动时）
+  if(swing && rec.amp>0.01){
+    // 相位 = 方位角：标记曲线峰值
+    var pkA=rec.azim; // 曲线在慢轴方位角处达到峰值
+    var px2=X(pkA);
+    L(px2,py0+8,px2,py0+ph-8,GREEN,1,.5);
+    T(px2,py0+ph-6,'峰值 = 慢轴 φ',GREEN,10);
+  }
+  // 注释
+  if(!swing){note.textContent='摆动关闭：仅圆偏振光。亮度随延迟量变化，但曲线是平的——方向不可见。';}
+  else if(+Gs.value<3){note.textContent='无双折射：曲线保持在偏置水平，没有可测的内容。';}
+  else{note.textContent='曲线的高度（振幅）给出延迟量；峰值出现的位置给出慢轴方向。';}
+  requestAnimationFrame(draw);
+ }
+ draw();
+})();
+</script>
+</body></html>

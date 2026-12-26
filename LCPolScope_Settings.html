@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC-PolScope 设置</title>
+<style>
+:root{--bg:#0B1020;--panel:#151B30;--panel2:#101A30;--ink:#FFFFFF;--mut:#9AA6C4;--cy:#22D3EE;--mag:#F472B6;--am:#FBBF24;--green:#3CE0A6;--hair:#27304F;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;}
+.wrap{max-width:1000px;margin:0 auto;padding:30px 16px 70px;}
+.eyebrow{color:var(--cy);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin:0 0 6px;}
+h1{font-size:26px;margin:0 0 6px;font-weight:800;}
+h2{font-size:20px;margin:0 0 6px;font-weight:800;}
+h3{font-size:15px;margin:14px 0 6px;font-weight:700;}
+p{margin:0 0 10px;}
+.lede{color:var(--mut);font-size:14px;margin:0 0 14px;}
+.intro{color:var(--mut);font-size:14.5px;margin:0 0 10px;}
+.lede b,.intro b{color:var(--ink);}
+.card{background:var(--panel);border:1px solid var(--hair);border-radius:16px;padding:20px;margin:22px 0;}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#0c1322;}
+.controls{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end;margin:14px 0 4px;}
+.controls label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:6px;min-width:190px;flex:1 1 190px;}
+.controls label .v{color:var(--ink);font-weight:600;}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut);}
+.seg .lab{min-width:120px;}
+input[type=range]{accent-color:var(--cy);width:100%;}
+button{background:var(--panel2);color:var(--ink);border:1px solid var(--hair);border-radius:9px;padding:7px 12px;font-size:13px;cursor:pointer;font-family:inherit;}
+button:hover{border-color:var(--cy);}
+button[aria-pressed=true]{border-color:var(--cy);color:var(--cy);background:#0f2333;}
+button.go{border-color:var(--am);color:var(--am);}
+.readout{font-size:13.5px;color:var(--mut);margin-top:10px;}
+.readout b{color:var(--ink);}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:720px){.two{grid-template-columns:1fr;}}
+.box{background:var(--panel2);border:1px solid var(--hair);border-radius:12px;padding:14px 16px;font-size:14px;}
+.box h3{margin-top:0;}
+.box ul{margin:6px 0 0;padding-left:18px;}
+.box li{margin:4px 0;color:var(--mut);}
+.box li b{color:var(--ink);}
+.note{border-left:3px solid var(--am);padding:8px 12px;background:#1a1a22;border-radius:0 10px 10px 0;color:var(--mut);font-size:13.5px;margin:12px 0 0;}
+.note b{color:var(--ink);}
+.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;}
+.c-fixed{color:var(--cy);} .c-session{color:var(--am);} .c-slide{color:var(--mag);} .c-any{color:var(--green);}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px;color:var(--mut);margin:8px 0 0;}
+svg text{font-family:system-ui,sans-serif;}
+.part{cursor:pointer;}
+.part:hover rect,.part:focus rect{stroke:#fff;}
+.part.sel rect{stroke:#fff;stroke-width:2.5;}
+.info{min-height:150px;}
+.info .k{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:10px 0 2px;}
+.info p{margin:0;color:#dfe5f3;font-size:14px;}
+.tablewrap{overflow-x:auto;margin-top:8px;}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:680px;}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--hair);}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;}
+td{color:#dfe5f3;} td b{color:var(--ink);}
+.steps{margin:8px 0 0;padding-left:0;list-style:none;counter-reset:s;}
+.steps li{counter-increment:s;position:relative;padding:8px 10px 8px 40px;margin:6px 0;background:var(--panel2);border:1px solid var(--hair);border-radius:10px;font-size:14px;color:#dfe5f3;}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--hair);color:var(--ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.steps li.skip{opacity:.55;}
+.steps li .why{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:14px;color:#dfe5f3;}
+@media (max-width:720px){.checks{grid-template-columns:1fr;}}
+.checks label{display:flex;gap:8px;align-items:flex-start;background:var(--panel2);border:1px solid var(--hair);border-radius:10px;padding:8px 10px;cursor:pointer;}
+.checks input{margin-top:4px;accent-color:var(--cy);}
+footer{color:var(--mut);font-size:12.5px;margin-top:26px;border-top:1px solid var(--hair);padding-top:16px;}
+footer a,.refs a,.card a{color:var(--am);text-decoration:none;}
+.refs{margin:6px 0 0;padding-left:20px;color:var(--mut);font-size:13px;}
+.refs li{margin:6px 0;}
+</style></head>
+<body><div class="wrap">
+<div class="eyebrow">LC-PolScope &middot; 设置与成像</div>
+<h1>PolScope 各项设置的作用，以及多久该改一次</h1>
+<p class="intro"><a href="LCPolScope_Concepts.html">概念页</a>介绍了什么是双折射，以及五帧如何变成一幅延迟量图。本页讲操作员怎么用这台仪器：图像如何在光路中实际形成，<b>校准</b>和<b>背景</b>各自校正什么，以及哪些设置在整个研究中保持不变、哪些又必须对每张玻片重做。所有数字都来自一个精确的偏振模型（琼斯矩阵运算），即我们这套装置所用的五状态方案，波长为 549&nbsp;nm、摆动为 0.05 个波长。</p>
+
+<section class="card">
+<div class="eyebrow">0 &middot; 你学过的规则</div>
+<h2>&ldquo;两次采集之间要保持每个设置不变。&rdquo; 那为什么每张玻片都要重做背景？</h2>
+<p class="lede">这条规则没错，但它针对的是<b>测量</b>，而不是<b>参考</b>。延迟量（nm）和慢轴角度（&deg;）是物理量。要保持它们可比较，就要固定所有定义它们如何被测量的东西。校准和背景是参考：它们记录的是仪器在没有样品时的读数。这个读数包含玻片自身的玻璃、盖玻片和封片剂，所以换一张新玻片就会改变它。想想天平上的去皮按钮：你每换一个称量舟都要再按一次，正是为了让<b>重量</b>保持可比较。</p>
+<div class="two">
+ <div class="box"><h3 class="c-fixed">在整个研究中保持不变</h3><ul>
+  <li><b>波长</b>（549&nbsp;nm 滤光片）和 <b>摆动</b>（0.05 个波长）</li>
+  <li><b>物镜</b>和<b>聚光镜孔径</b></li>
+  <li><b>重建</b>：5 状态方案、方法、相机像素格式对应的黑电平</li>
+  <li><b>相机模式</b>：关闭自动增益和自动曝光、关闭 gamma、12/16 位</li>
+  <li><b>曝光</b>，在玻片允许的情况下</li>
+  <li><b>显示</b>（延迟量上限、颜色映射），用于你比较的任何图像</li></ul></div>
+ <div class="box"><h3 class="c-slide">需要重测，因为它们包含了玻片</h3><ul>
+  <li><b>背景</b>：每张玻片、每次校准之后、每次曝光改变之后、每个物镜</li>
+  <li><b>校准</b>：每个时段（液晶会漂移）、光路任何改变之后、以及每张新玻片上、在你将要成像的区域附近，紧跟着记录背景。OpenPolScope 手册：&ldquo;建议每当你更换样品/标本玻片时都重新校准。&rdquo;</li></ul></div>
+</div>
+<p class="note"><b>重做这些不会让玻片之间不可比较。</b>跳过它们才会。在卡片 4 中，从另一张玻片复用的背景会让一根 10.3&nbsp;nm 的纤维读出 8.5&nbsp;nm、偏离其真实角度 7&deg;，并且每个空像素都在同一个共享角度上读出 3.6&nbsp;nm。而拼接图看起来依然天衣无缝。</p>
+</section>
+
+<section class="card">
+<div class="eyebrow">1 &middot; 成像</div>
+<h2>光路，逐件拆解</h2>
+<p class="lede">光按顺序穿过下面每个元件。每个元件要么<b>设定</b>偏振，要么<b>附加</b>一些延迟量（无论是否想要），要么<b>测量</b>结果。点击任意元件，查看它对图像做了什么、哪个设置属于它、以及该设置多久变一次。每个元件标签的颜色与其变化节奏相匹配。</p>
+<svg id="path" viewBox="0 0 960 230" width="100%" role="img" aria-label="LC-PolScope 光路"></svg>
+<div class="legend"><span><span class="chip c-fixed">固定</span> 为仪器或研究设定一次</span><span><span class="chip c-session">每时段</span> 数小时内漂移</span><span><span class="chip c-slide">每张玻片</span> 随每张玻片改变</span><span><span class="chip c-any">随时</span> 仅显示，绝不改变数据</span></div>
+<div class="box info" id="info" style="margin-top:12px"></div>
+</section>
+
+<section class="card">
+<div class="eyebrow">2 &middot; 五种状态</div>
+<h2>五种照明状态，一个像素</h2>
+<p class="lede">两片液晶塑造到达玻片的光。在<b>消光</b>状态（State0）下它是圆偏振的，因此圆检偏器会完全阻挡它，除非玻片上有什么东西改变了它。四个<b>摆动</b>状态中的每一个都把一片液晶移动 &plusmn;0.05 个波长，使光变得略微椭圆，其长轴在四个方向之一。一个双折射像素会让某些摆动状态比其他的更亮，而这四个状态之间的图样告诉了重建算法它的<b>角度</b>。该像素整体高出消光的程度给出了它的<b>延迟量</b>。选择一个状态来看看。</p>
+<canvas id="cv2" width="960" height="330"></canvas>
+<div class="controls">
+ <div class="seg"><span class="lab">状态</span><span id="stbtns"></span></div>
+ <label><span>胶原延迟量 &nbsp;<span class="v" id="v2r">8 nm</span></span><input type="range" id="s2r" min="1" max="30" value="8"></label>
+ <label><span>胶原慢轴 &nbsp;<span class="v" id="v2a">30&deg;</span></span><input type="range" id="s2a" min="0" max="179" value="30"></label>
+ <button id="b2x" aria-pressed="true">椭圆按 3&times; 夸大绘制</button>
+</div>
+<div class="readout" id="r2"></div>
+</section>
+
+<section class="card">
+<div class="eyebrow">3 &middot; 校准</div>
+<h2>校准：为你实际拥有的光路找到消光点</h2>
+<p class="lede">&ldquo;校准液晶&rdquo;在洁净、无样品的视野中搜索两片液晶，找到到达相机光量最少的设置。这个最小值不是一个固定数字。当液晶<b>漂移</b>（温度、预热、时间）以及当玻片附加自身的<b>均匀残余延迟量</b>时，它都会移动。搜索把消光点放在其前方光路的最小值处，因此一次校准会悄悄吸收它所运行的玻片。下图显示了两个液晶设置下的消光状态亮度，越暗表示光越少。让液晶漂移或更换玻片，观察消光比下降，直到你再次校准。</p>
+<canvas id="cv3" width="960" height="380"></canvas>
+<div class="controls">
+ <label><span>自校准以来的液晶漂移（示意） &nbsp;<span class="v" id="v3d">无</span></span><input type="range" id="s3d" min="0" max="100" value="0"></label>
+ <div class="seg"><span class="lab">载物台上的玻片</span><span id="slbtns3"></span></div>
+ <button id="b3cal" class="go">在此校准</button>
+</div>
+<div class="readout" id="r3"></div>
+<p class="note"><b>这里的漂移只是示意。</b>我们这套装置上液晶漂移的速度还没测过。消光比是需要关注的数字：QPSC 在 100 及以上评为好，从 80 起可接受。这套装置曾达到约 280。在模型中，校准后的光路达到 300，其上限由杂散光决定，而杂散光在真实显微镜上也会随着聚光镜孔径的打开而下降。</p>
+</section>
+
+<section class="card">
+<div class="eyebrow">4 &middot; 背景</div>
+<h2>背景校正：校准无法去除的东西</h2>
+<p class="lede">一次校准为整个视场设定一个消光点。<b>随视场变化</b>的残余延迟量会留在后面。物镜和聚光镜镜片中的应变是主要来源，而且在每个拼块中都相同，这就是未经校正的拼接图会出现接缝的原因。玻璃、盖玻片和封片剂会附加一个<b>因玻片而异</b>的分量。背景是在同一张玻片的洁净区域、用相同的校准和相同的曝光拍摄的五帧，离焦 10&ndash;20&nbsp;&micro;m 让灰尘散掉。重建逐像素地减去它。延迟量像箭头一样相加（幅值和角度），所以只有当背景描述的光路与采集相同时，减除才会抵消。下面是一张含两根胶原纤维的玻片的三个相邻拼块。试试每一种背景选择。</p>
+<canvas id="cv4" width="960" height="410"></canvas>
+<div class="controls">
+ <div class="seg"><span class="lab">载物台上的玻片</span><span id="slbtns4"></span></div>
+ <div class="seg"><span class="lab">校准所用玻片</span><span id="calbtns4"></span></div>
+</div>
+<div class="controls">
+ <div class="seg"><span class="lab">背景</span><span id="bgbtns4"></span></div>
+</div>
+<div class="controls">
+ <div class="seg"><span class="lab">视图</span><button id="b4ret" aria-pressed="true">延迟量</button><button id="b4ori" aria-pressed="false">取向（色调 = 角度）</button></div>
+ <label><span>显示上限（延迟量显示为满亮度的阈值） &nbsp;<span class="v" id="v4c">10 nm</span></span><input type="range" id="s4c" min="4" max="40" value="10"></label>
+</div>
+<div class="readout" id="r4"></div>
+<p class="note"><b>取向视图里几乎只有一种颜色？</b>未校正的残余延迟量只有一个角度，所以玻璃和微弱组织都取那个角度的色调。切换到没有背景、或用另一张玻片的背景的取向视图就能看到。QPSC 会拒绝来自不同校准的背景，转而重建未校正的结果，并在服务器日志中说明原因。它无法判断背景来自<b>另一张玻片</b>，所以这部分要由你来把关：为每种玻片装置保留一个<a href="#cadence">背景配置文件</a>，并在每张玻片上采集。</p>
+</section>
+<section class="card" id="cadence">
+<div class="eyebrow">5 &middot; 你会看到的设置</div>
+<h2>每项设置、它的作用，以及何时改它</h2>
+<p class="lede">这些按照 QPSC 的 <b>LC-PolScope 设置</b> 窗口（先相机、再校准、再背景）以及采集面板中 <b>可以采集了吗？</b> 框的顺序排列。那个框会替你检查其中大部分。<b>修复</b> 行若置之不理会导致错误或未校正的结果；<b>检查</b> 行值得一看。</p>
+<div class="tablewrap"><table>
+<tr><th>设置</th><th>它对图像的作用</th><th>何时改它</th><th>节奏</th></tr>
+<tr><td><b>波长</b><br>549&nbsp;nm 绿色滤光片；液晶适配器的 <i>波长</i> 属性</td><td>液晶和四分之一波片只在一个波长下才正确，而 nm 单位的延迟量正是由它算出的。校准在测量前把适配器设为该波长。</td><td>永不，除非滤光片改变。改变后要重新校准并采集新背景。</td><td><span class="chip c-fixed">固定</span></td></tr>
+<tr><td><b>摆动</b><br>0.03 个波长（16.5&nbsp;nm）</td><td>每个摆动状态离消光点多远。较小的摆动对微弱延迟量更敏感；较大的摆动让摆动状态保持更多亮度。OpenPolScope 的默认值是 0.03，适用于薄生物样品；对较厚样品或晶体建议 0.1，不确定时以 0.1 为起点。recOrder 指南建议组织用 0.05&ndash;0.1，细胞用 0.03&ndash;0.05。</td><td>仅在不同研究之间。新的摆动意味着新的校准和背景。</td><td><span class="chip c-fixed">固定</span></td></tr>
+<tr><td><b>方案、状态顺序、方法</b><br>5-State、State0&ndash;State4、<i>openpolscope</i></td><td>五帧如何合并成延迟量和角度。</td><td>研究期间永不。QPSC 会在你应用校准时重置状态顺序。</td><td><span class="chip c-fixed">固定</span></td></tr>
+<tr><td><b>物镜、聚光镜孔径</b></td><td>镜片应变决定了随视场变化的背景。较大的聚光镜孔径会纳入更多斜射光线，从而降低消光比。</td><td>当你改变其中任何一个时：重新校准，然后为该物镜的配置文件采集背景。</td><td><span class="chip c-fixed">固定</span></td></tr>
+<tr><td><b>相机模式</b><br>关闭增益自动和曝光自动、关闭 gamma、12/16 位</td><td>延迟量由帧与帧之间的<b>比值</b>算出。自动增益会重新缩放每一帧，gamma 会扭曲比值，两者都会破坏测量。QPSC 在自动增益或自动曝光开启时会拒绝校准。</td><td>一次；Micro-Manager 重启后重新检查。</td><td><span class="chip c-fixed">固定</span></td></tr>
+<tr><td><b>黑电平</b><br>相机的计数偏移（Flash4 上为 99）</td><td>在取比值之前从每一帧中减去。过高或过低都会使延迟量产生偏差。校准会从四次曝光中测出它。</td><td>当像素格式、位深或合并改变时；该值以该格式的计数为单位。</td><td><span class="chip c-fixed">固定</span></td></tr>
+<tr><td><b>曝光</b><br>五种状态共用一个值（此处为 30&nbsp;ms）</td><td>只影响亮度和噪声；延迟量数值不依赖于它。调色板也不依赖于它。太短会有噪声，而被削波的摆动状态会毁掉那些像素。</td><td>理想情况下研究期间永不。如果某张玻片需要不同曝光，就在该曝光下重新采集背景。</td><td><span class="chip c-slide">需要时每张玻片</span></td></tr>
+<tr><td><b>液晶校准</b>（调色板）<br>每个状态的 LC-A/LC-B 波长、消光比、时长</td><td>把 State0 置于其前方光路的真实消光点，包括玻片的均匀残余，并把摆动状态置于其周围。</td><td>灯和液晶预热后每个时段；每当消光比下降时；任何光学改变之后；每张新玻片上、在你将要成像的区域附近（OpenPolScope：背景双折射因玻片而异）。之后总是采集新背景。</td><td><span class="chip c-session">每时段</span> <span class="chip c-slide">每张玻片</span></td></tr>
+<tr><td><b>背景</b><br>5 状态 &times; 10 帧，位于当前背景配置文件中</td><td>去除随视场变化的残余延迟量（镜片应变）和玻片自身的残余。没有它，你会得到接缝和单色调的取向图。</td><td>每张玻片；每次校准之后；曝光改变之后；每个物镜。在<b>这张</b>玻片的洁净区域采集，靠近你将成像的位置，离焦 10&ndash;20&nbsp;&micro;m。</td><td><span class="chip c-slide">每张玻片</span></td></tr>
+<tr><td><b>校准区域、测量区域</b><br>视场中央 10&ndash;100%</td><td>搜索平均哪些像素。把灰尘和边缘杂物排除在外。</td><td>每当洁净视野中有碎屑时。</td><td><span class="chip c-slide">每张玻片</span></td></tr>
+<tr><td><b>显示</b><br>延迟量上限（20&nbsp;nm）、颜色映射、色调偏移；取向彩色视图</td><td>延迟量和角度如何绘制。存储值永不改变；超过上限的胶原只会显示为满亮度。</td><td>随时。你比较的每张图都要用同一设置。</td><td><span class="chip c-any">随时</span></td></tr>
+</table></div>
+</section>
+
+<section class="card">
+<div class="eyebrow">6 &middot; 在显微镜旁</div>
+<h2>载物台上放了一张新玻片。我该重做什么？</h2>
+<p class="lede">勾选符合的情况。列表按顺序显示步骤，并说明每一步为什么需要或不需要。</p>
+<div class="checks">
+ <label><input type="checkbox" id="q-session" checked> <span><b>本时段第一张玻片</b>，或仪器已闲置/预热数小时</span></label>
+ <label><input type="checkbox" id="q-optics"> <span><b>光路中有什么东西变了</b>：物镜、聚光镜孔径、滤光片、灯</span></label>
+ <label><input type="checkbox" id="q-camera"> <span><b>相机的像素格式、位深或合并变了</b>，或 Micro-Manager 重启了</span></label>
+ <label><input type="checkbox" id="q-exposure"> <span><b>这张玻片需要不同的曝光</b>（染色深得多或浅得多）</span></label>
+ <label><input type="checkbox" id="q-slide" checked> <span><b>这是不同的玻片</b>，或盖玻片/封片剂与上次背景不同</span></label>
+ <label><input type="checkbox" id="q-er"> <span><b>消光比偏低</b>（低于 100），或 <i>可以采集了吗？</i> 框警告校准问题</span></label>
+</div>
+<ol class="steps" id="steps"></ol>
+</section>
+
+<section class="card">
+<div class="eyebrow">7 &middot; 解读结果</div>
+<h2>看起来像设置问题、但其实不是的情况</h2>
+<div class="two">
+ <div class="box"><h3>会改变延迟量，但这是真实的</h3><ul>
+  <li><b>切片厚度。</b>延迟量是 &Delta;n &times; 厚度，所以同一胶原的 7&nbsp;&micro;m 切片比 5&nbsp;&micro;m 切片多读出 40%。比较时要用相同厚度切的玻片，或比较厚度不会改变的取向。</li>
+  <li><b>倾斜出平面的纤维</b>显示的延迟量比同样平放的纤维要小。</li></ul></div>
+ <div class="box"><h3>改变亮度，而非延迟量</h3><ul>
+  <li><b>染色吸收，或变暗的区域。</b>任何均匀压暗全部五个状态的东西都会在比值中抵消。这包括浓重的伊红，以及灯开了一夜留下的较暗圆斑。延迟量应不受影响，但那些像素噪声更大。</li>
+  <li><b>曝光。</b>延迟量相同，噪声不同。如果改了它，要重新采集背景。</li></ul></div>
+ <div class="box"><h3>背景或校准采错了地方</h3><ul>
+  <li><b>背景视野中有样品</b>会从每个拼块中减去组织，表现为鬼影负像。当背景的摆动状态相差超过 10% 时，Ready 框会警告。</li>
+  <li><b>灰尘在焦内</b>采集背景会在每个拼块留下斑点。离焦 10&ndash;20&nbsp;&micro;m。</li>
+  <li><b>校准视野中有双折射杂物</b>会把消光点拉偏；消光比下降。</li></ul></div>
+ <div class="box"><h3>显示，而非数据</h3><ul>
+  <li><b>所有胶原亮度相同</b>：它在显示上限（20&nbsp;nm）之上。提高上限就能看到差异。</li>
+  <li><b>取向图几乎只有一种色调</b>：残余延迟量未校正（见卡片 4）。</li></ul></div>
+</div>
+</section>
+
+<!--lcnav--><div role="navigation" aria-label="LC-PolScope 指南" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:28px 0 10px;padding:12px 14px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(15,23,42,.55);font-size:13.5px;line-height:1.9;color:#cbd5e1;"><b style="color:#fff;white-space:nowrap;">LC-PolScope 指南</b><a href="LCPolScope_Birefringence.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">1. 偏振态</a><a href="LCPolScope_Concepts.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">2. 概念交互</a><a href="LCPolScope_Simulator.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">3. 我们仪器的模拟器</a><span aria-current="page" style="white-space:nowrap;color:#fff;font-weight:600;">4. 设置、校准与背景</span><a href="LCPolScope_Image_Workflow.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">5. 成像与识别错误</a><a href="LCPolScope_QPSC_Walkthrough.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">6. 操作员手册（QPSC）</a><a href="LCPolScope_QPSC_Troubleshooting.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">7. 见此现象，查此原因</a><a href="lc-polscope/" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">8. 物理模拟器与实验指南</a></div><!--/lcnav-->
+<footer>
+<b>关于模型。</b>本页每一帧都用精确的琼斯矩阵运算计算：一个线偏振片、两片相距 45&deg; 的可变延迟器、作为延迟器的玻片/样品/光学系统，以及一个理想圆检偏器。延迟量和角度来自 Shribak &amp; Oldenbourg (2003) 的五状态公式，背景作为其两个系数被减去，与 OpenPolScope 的做法一致。杂散光把消光比上限设为 300。残余延迟量（光学系统 0.4&ndash;3&nbsp;nm，玻片 1&ndash;5&nbsp;nm）和漂移速率只是示意，并非在我们这套装置上测得。
+<ul class="refs">
+<li>Oldenbourg R, Mei G. New polarized light microscope with precision universal compensator. <a href="https://doi.org/10.1111/j.1365-2818.1995.tb03669.x">J. Microsc. 180:140&ndash;147 (1995)</a>.</li>
+<li>Shribak M, Oldenbourg R. Techniques for fast and sensitive measurements of two-dimensional birefringence distributions. <a href="https://doi.org/10.1364/AO.42.003009">Appl. Opt. 42:3009&ndash;3017 (2003)</a>.</li>
+<li>Oldenbourg R. Polarization microscopy with the LC-PolScope（<a href="lc-polscope/Oldenbourg%20et%20al.%20-%20Polarization%20microscopy%20with%20the%20LC-PolScope.pdf">PDF</a>）。</li>
+<li>waveorder / recOrder：<a href="https://waveorder.readthedocs.io/en/latest/guide/calibration-guide.html">校准指南</a>（&ldquo;一定在成像时段之间，通常在不同样品之间&rdquo;）和 <a href="https://waveorder.readthedocs.io/en/latest/guide/napari-plugin-guide.html">napari 插件指南</a>（仅当&ldquo;样品和成像装置没有改变&rdquo;时才复用校准；摆动按样品类型；背景在空视野上、取平均）。</li>
+<li><a href="https://openpolscope.org/docs/Pol-Acquisition-Manual-3.0.pdf">OpenPolScope Pol-Acquisition 手册 3.0</a>。</li>
+</ul>
+</footer>
+</div>
+<script>
+(function(){
+"use strict";
+// ===================== polarization model (no DOM) =====================
+var TAU=Math.PI*2, D2R=Math.PI/180, LAM=549, CHI=0.05, FLOOR=1/300;
+function cm(a,b){return [a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]];}
+function ca(a,b){return [a[0]+b[0], a[1]+b[1]];}
+function cexp(p){return [Math.cos(p), Math.sin(p)];}
+// retarder, slow axis at theta (rad), retardance d (rad)
+function ret(theta,d){
+  var c=Math.cos(theta), s=Math.sin(theta), e1=cexp(-d/2), e2=cexp(d/2), o=[c*s*(e1[0]-e2[0]), c*s*(e1[1]-e2[1])];
+  return [[[c*c*e1[0]+s*s*e2[0], c*c*e1[1]+s*s*e2[1]], o], [o, [s*s*e1[0]+c*c*e2[0], s*s*e1[1]+c*c*e2[1]]]];
+}
+var ID=[[[1,0],[0,0]],[[0,0],[1,0]]];
+function mmul(M,N){ // M*N
+  return [[ca(cm(M[0][0],N[0][0]),cm(M[0][1],N[1][0])), ca(cm(M[0][0],N[0][1]),cm(M[0][1],N[1][1]))],
+          [ca(cm(M[1][0],N[0][0]),cm(M[1][1],N[1][0])), ca(cm(M[1][0],N[0][1]),cm(M[1][1],N[1][1]))]];
+}
+function apply(M,v){return [ca(cm(M[0][0],v[0]),cm(M[0][1],v[1])), ca(cm(M[1][0],v[0]),cm(M[1][1],v[1]))];}
+function elemMat(e){return (e && e.nm) ? ret(e.deg*D2R, TAU*e.nm/LAM) : ID;}
+// path matrix: elements in the order light meets them
+function pathMat(elems){var M=ID; for(var i=0;i<elems.length;i++){M=mmul(elemMat(elems[i]),M);} return M;}
+// universal compensator: linear polarizer at 0, LC-A at 45 deg, LC-B at 0 deg (settings in waves)
+function compOut(a,b){var v=[[1,0],[0,0]]; v=apply(ret(Math.PI/4,a*TAU),v); return apply(ret(0,b*TAU),v);}
+var EXT0=compOut(0.25,0.5);
+// ideal circular analyzer: passes the state orthogonal to the nominal extinction output
+function passI(v){var t=ca(cm([-EXT0[1][0],-EXT0[1][1]],v[0]), cm(EXT0[0],v[1])); return t[0]*t[0]+t[1]*t[1];}
+function intensityM(a,b,M){return passI(apply(M,compOut(a,b)))+FLOOR;}
+// the five states: State0 extinction, State1 LC-A -swing, State2 LC-B +swing, State3 LC-A +swing, State4 LC-B -swing
+function palette(a0,b0,chi){chi=(chi===undefined)?CHI:chi; return [[a0,b0],[a0-chi,b0],[a0,b0+chi],[a0+chi,b0],[a0,b0-chi]];}
+function framesM(pal,M){var out=[]; for(var k=0;k<5;k++){out.push(intensityM(pal[k][0],pal[k][1],M));} return out;}
+// Shribak & Oldenbourg 2003 five-state coefficients (frames already black-subtracted)
+function abCoef(I){var t=Math.tan(Math.PI*CHI);
+  return [(I[1]-I[3])/(I[1]+I[3]-2*I[0])*t, (I[2]-I[4])/(I[2]+I[4]-2*I[0])*t];}
+function recon(AB){var R=Math.atan(Math.hypot(AB[0],AB[1]))*LAM/TAU; var az=0.5*Math.atan2(AB[0],AB[1])/D2R; az=((az%180)+180)%180; return [R,az];}
+// calibration: coordinate search for the darkest State0 setting, from the nominal point; drift shifts the crystals' response
+function calibrate(M,dA,dB){
+  dA=dA||0; dB=dB||0;
+  var a=0.25,b=0.5,st=0.016,I=intensityM(a+dA,b+dB,M),path=[[a,b]];
+  while(st>2e-5){var moved=false, dirs=[[st,0],[-st,0],[0,st],[0,-st]];
+    for(var i=0;i<4;i++){var J=intensityM(a+dirs[i][0]+dA,b+dirs[i][1]+dB,M); if(J<I-1e-14){a+=dirs[i][0];b+=dirs[i][1];I=J;moved=true;path.push([a,b]);break;}}
+    if(!moved) st/=2;}
+  return {a:a,b:b,I:I,path:path};
+}
+function erOf(Iext){return 1/Iext;}   // open (analyzer-parallel) intensity is 1 in this model
+// slides: residual retardance of slide glass + mountant + coverslip (illustrative)
+var SLIDES={A:{nm:1.2,deg:20,label:'玻片 A'},B:{nm:2.5,deg:110,label:'玻片 B'},C:{nm:5.0,deg:150,label:'玻片 C（有应变盖玻片）'}};
+var OPT0={nm:0.8,deg:70}; // field-centre residual of condenser + objective
+
+// ---------- mosaic model for card 4 ----------
+var NT=3, TW=64, TH=64, MW=NT*TW;
+function fiberCurves(x){
+  return [{y:20+10*Math.sin(TAU*x/120)+0.05*x, dy:10*TAU/120*Math.cos(TAU*x/120)+0.05, R:11},
+          {y:46+7*Math.sin(TAU*x/90+1.3), dy:7*TAU/90*Math.cos(TAU*x/90+1.3), R:6}];
+}
+function specimenAt(x,y){ // returns {fiber:{nm,deg}|null, stroma:{nm,deg}|null, truthR, fiberCore}
+  var cs=fiberCurves(x), best=null;
+  for(var i=0;i<cs.length;i++){var c=cs[i], cosv=1/Math.sqrt(1+c.dy*c.dy), d=Math.abs(y-c.y)*cosv, R=c.R*Math.exp(-(d*d)/(2.6*2.6));
+    if(R>0.02 && (!best || R>best.nm)) best={nm:R, deg:((-Math.atan(c.dy)/D2R)%180+180)%180, core:(i===0 && d<1.2)};}
+  var sR=2.2*Math.exp(-(((x-104)*(x-104))/900+((y-36)*(y-36))/260)), stroma=sR>0.05?{nm:sR,deg:((60+40*Math.sin(x/15))%180+180)%180}:null;
+  return {fiber:best, stroma:stroma, core:!!(best&&best.core)};
+}
+function slideAt(key,x){var s=SLIDES[key], f=x/MW; return {nm:s.nm*(0.92+0.16*f), deg:s.deg+6*(f-0.5)};}
+function lensAt(u,v){var r2=(u*u+v*v)/2; return {nm:2.6*r2, deg:Math.atan2(v,u)/D2R+90};}
+function tileUV(px,py){return [(px+0.5)/TW*2-1,(py+0.5)/TH*2-1];}
+var _palCache={};
+function paletteFor(key){ if(!_palCache[key]){ var k=calibrate(pathMat([slideAt(key,0),OPT0])); _palCache[key]=palette(k.a,k.b);} return _palCache[key]; }
+var _pathCache={};
+function mosaicPaths(key){ // per mosaic pixel path matrix (slide, specimen, optics)
+  if(_pathCache[key]) return _pathCache[key];
+  var out=new Array(MW*TH);
+  for(var y=0;y<TH;y++) for(var x=0;x<MW;x++){var sp=specimenAt(x,y), uv=tileUV(x%TW,y);
+    out[y*MW+x]=pathMat([slideAt(key,x), sp.stroma, sp.fiber, OPT0, lensAt(uv[0],uv[1])]);}
+  return (_pathCache[key]=out);
+}
+function bgAB(slideKey,pal){ // background coefficients per tile pixel, collected on a clear area at x=0 of that slide
+  var out=new Array(TW*TH);
+  for(var y=0;y<TH;y++) for(var x=0;x<TW;x++){var uv=tileUV(x,y);
+    out[y*TW+x]=abCoef(framesM(pal,pathMat([slideAt(slideKey,0),OPT0,lensAt(uv[0],uv[1])])).map(function(v){return v-0;}));}
+  return out;
+}
+function reconstructMosaic(stage,cal,bg){ // bg: null or array of AB per tile pixel
+  var P=mosaicPaths(stage), pal=paletteFor(cal), R=new Float32Array(MW*TH), AZ=new Float32Array(MW*TH);
+  for(var i=0;i<P.length;i++){var ab=abCoef(framesM(pal,P[i])); if(bg){var x=i%MW, y=(i/MW)|0, b=bg[y*TW+(x%TW)]; ab=[ab[0]-b[0],ab[1]-b[1]];}
+    var r=recon(ab); R[i]=r[0]; AZ[i]=r[1];}
+  return {R:R,AZ:AZ};
+}
+function mosaicStats(res){
+  var gl=0,gn=0,sxa=0,sya=0, fe=0,ft=0,fn=0,fae=0, seam=0,sn=0,base=0,bn=0;
+  for(var y=0;y<TH;y++) for(var x=0;x<MW;x++){var i=y*MW+x, sp=specimenAt(x,y), empty=!sp.fiber&&!sp.stroma;
+    if(empty){gl+=res.R[i];gn++; sxa+=res.R[i]*Math.cos(2*res.AZ[i]*D2R); sya+=res.R[i]*Math.sin(2*res.AZ[i]*D2R);}
+    if(sp.core){fe+=res.R[i];ft+=sp.fiber.nm;fn++; var d=Math.abs(res.AZ[i]-sp.fiber.deg)%180; fae+=Math.min(d,180-d);}
+    if(x<MW-1 && empty && !specimenAt(x+1,y).fiber && !specimenAt(x+1,y).stroma){var dd=Math.abs(res.R[i]-res.R[i+1]);
+      if((x+1)%TW===0){seam+=dd;sn++;} else {base+=dd;bn++;}}}
+  var glAz=0.5*Math.atan2(sya,sxa)/D2R; glAz=((glAz%180)+180)%180;
+  return {glass:gl/gn, glassAz:glAz, glassCoh:Math.hypot(sxa,sya)/gl, fiber:fe/fn, fiberTrue:ft/fn, fiberAz:fae/fn, seam:seam/sn-base/bn};
+}
+// ===================== shared drawing helpers =====================
+function gid(i){return document.getElementById(i);}
+var CY='#22D3EE',MAG='#F472B6',AM='#FBBF24',GREEN='#3CE0A6',MUT='#9AA6C4',INK='#e8edf8',HAIR='#27304F';
+var CAD={fixed:CY,session:AM,slide:MAG,any:GREEN,sample:'#c9d3ea'};
+function hsv(h,s,v){var c=v*s,hp=(h%360)/60,xx=c*(1-Math.abs(hp%2-1)),m=v-c,r=0,g=0,b=0;
+  if(hp<1){r=c;g=xx;}else if(hp<2){r=xx;g=c;}else if(hp<3){g=c;b=xx;}else if(hp<4){g=xx;b=c;}else if(hp<5){r=xx;b=c;}else{r=c;b=xx;}
+  return [(r+m)*255|0,(g+m)*255|0,(b+m)*255|0];}
+function azRGB(az,val){return hsv(((az%180)/180)*360,0.85,Math.max(0,Math.min(1,val)));}
+function txt(x,s,px,py,col,sz,al,wt){x.fillStyle=col;x.font=(wt||'')+' '+(sz||13)+'px system-ui,sans-serif';x.textAlign=al||'left';x.textBaseline='middle';x.fillText(s,px,py);}
+function segButtons(hostId,items,cur,onPick){var host=gid(hostId),btns={};host.innerHTML='';
+  items.forEach(function(it){var b=document.createElement('button');b.textContent=it[1];b.setAttribute('aria-pressed',it[0]===cur);
+    b.onclick=function(){for(var k in btns)btns[k].setAttribute('aria-pressed',k===it[0]);onPick(it[0]);};btns[it[0]]=b;host.appendChild(b);host.appendChild(document.createTextNode(' '));});
+  return btns;}
+function f1(v){return v.toFixed(1);} function f2(v){return v.toFixed(2);}
+
+// ===================== CARD 1: clickable light path =====================
+(function(){
+ var svg=gid('path'), info=gid('info'), NS='http://www.w3.org/2000/svg';
+ var P=[
+  {k:'lamp',x:8,w:78,lab:['灯 +','549 nm 滤光片'],cad:'fixed',fill:'#3b3415',
+   name:'灯和 549 nm 绿色干涉滤光片',
+   img:'液晶和检偏器中的四分之一波片只在一个波长下才给出精确的偏振态，因此光被收窄到 549 nm（Semrock FF01-549/15）。nm 单位的延迟量正是由该波长算出的。灯亮度只决定你需要多长的曝光。',
+   set:'重建波长 549 nm，以及 Meadowlark 适配器的 Wavelength 属性（校准时在测量前设定它）。灯强度。',
+   when:'波长：只要滤光片不变就永不。若改变灯亮度，请改曝光而非增益，并重新采集背景。空闲时关灯或关闭光阑：被整夜照亮过的视野会使其下的组织变暗。'},
+  {k:'pol',x:96,w:62,lab:['线性','偏振片'],cad:'fixed',fill:'#13303a',
+   name:'线性偏振片（通用补偿器的第一部分）',
+   img:'把灯光变成一种线偏振，作为液晶制造每种状态的起点。',
+   set:'无：它固定在补偿器壳体内。',
+   when:'永不。'},
+  {k:'lca',x:168,w:62,lab:['LC-A'],cad:'session',fill:'#3a2f10',
+   name:'液晶延迟器 LC-A',
+   img:'一个延迟量随施加电压而变的延迟器。它与 LC-B 一起设定到达玻片的光的偏振态：消光（State0）时为圆偏振，摆动状态时为略微椭圆。State1 和 State3 把 LC-A 移动 -摆动 和 +摆动。',
+   set:'调色板：每个状态的 LC-A 波长（消光时约 0.25）。LC 控制模式为 MM-Retardance，这样 QPSC 发送波长，适配器将其转换为电压。',
+   when:'液晶随温度和时间漂移，因此调色板由“校准液晶”重新测量：预热后每个时段，以及每当消光比下降时。'},
+  {k:'lcb',x:240,w:62,lab:['LC-B'],cad:'session',fill:'#3a2f10',
+   name:'液晶延迟器 LC-B',
+   img:'第二个延迟器，与 LC-A 成 45 度。State2 和 State4 把 LC-B 移动 +摆动 和 -摆动。在这套装置上，LC-B 对消光的响应是不对称的，这在校准的 Search curves 标签页中可见。',
+   set:'调色板：每个状态的 LC-B 波长（此处消光时约 0.44）。',
+   when:'与 LC-A 相同：每次校准都会重新测量。'},
+  {k:'cond',x:314,w:70,lab:['聚光镜'],cad:'fixed',fill:'#1b2547',
+   name:'聚光镜及其孔径',
+   img:'把偏振光聚焦到玻片上。其镜片中的应变会附加少量残余延迟量。较大的孔径（更高的 NA）会纳入在镜片表面退偏的斜射光线，从而提高消光底、降低消光比。',
+   set:'孔径位置，以及重建设置中的 condenser_na（0.5）。',
+   when:'研究中保持固定。如果改了它，要重新校准并采集新背景。'},
+  {k:'glass',x:396,w:52,lab:['玻片','玻璃'],cad:'slide',fill:'#3a1530',
+   name:'玻片玻璃、封片剂和盖玻片',
+   img:'这些本不该有双折射，但它们全都有一点：玻璃中冻结的应力、厚度或应变不同的盖玻片、在张力下干燥的封片剂。它们一起在某个角度附加几个 nm 的残余延迟量，而且每张玻片都不同。',
+   set:'没有你能设置的。它由背景测出（并部分被校准吸收）。',
+   when:'每张玻片都不同，因此背景必须在正在成像的那张玻片上、靠近你将成像的位置采集。'},
+  {k:'tissue',x:452,w:52,lab:['组织','切片'],cad:'sample',fill:'#18352b',
+   name:'样品：组织切片',
+   img:'你想测量的部分。有序结构（如胶原）的延迟量为 R = Δn × 厚度，角度为其慢轴角度。五帧记录了切片如何改变每种照明状态。',
+   set:'切片厚度和取向是样品的属性，不是设置。',
+   when:'厚度直接改变延迟量，因此要用相同厚度切的切片来比较。'},
+  {k:'cover',x:508,w:52,lab:['盖玻','片'],cad:'slide',fill:'#3a1530',
+   name:'盖玻片和封片剂',
+   img:'玻片残余延迟量的一部分（见玻片玻璃）。较厚或有应变的盖玻片可附加几个 nm。',
+   set:'无；由在这张玻片上采集的背景校正。',
+   when:'每张玻片。'},
+  {k:'obj',x:572,w:72,lab:['物镜'],cad:'fixed',fill:'#1b2547',
+   name:'物镜',
+   img:'其镜片元件中的应变会附加随视场变化的残余延迟量，边缘处往往更大。因为它在每个拼块中都相同，未经校正的拼接图会出现接缝。无应力（Pol）物镜能使其保持很小。',
+   set:'物镜，它决定成像配置文件。',
+   when:'每个物镜都需要自己的背景（每个 LC-PolScope 配置文件一个）。切换物镜后，重新校准并采集。'},
+  {k:'ana',x:656,w:84,lab:['圆形','检偏器'],cad:'fixed',fill:'#13303a',
+   name:'圆检偏器（四分之一波片 + 偏振片）',
+   img:'阻挡 State0 的圆偏振光，只透过偏振被某物改变过的光。这就是为什么空玻片在消光时是暗的，而双折射结构是亮的。',
+   set:'无：固定的。',
+   when:'永不。'},
+  {k:'cam',x:752,w:80,lab:['相机'],cad:'fixed',fill:'#22223a',
+   name:'相机（此处为 Hamamatsu ORCA-Flash4.0）',
+   img:'测量每个像素的五种强度。延迟量来自它们之间的比值，因此相机必须是线性的：自动增益或自动曝光会重新缩放每一帧，gamma 会扭曲比值，错误的黑电平会移动每个比值。',
+   set:'曝光（五种状态共用一个值）、黑电平（Flash4 上为 99 计数）、关闭增益自动和曝光自动、关闭 gamma、12/16 位像素格式。',
+   when:'相机模式：一次，Micro-Manager 重启后重新检查。黑电平：当像素格式、位深或合并改变时。曝光：如果可以就保持固定；任何改变之后都要采集新背景。'},
+  {k:'rec',x:844,w:108,lab:['重建','与显示'],cad:'any',fill:'#12352a',
+   name:'重建与显示',
+   img:'五帧变成延迟量图像和取向图像，背景逐像素减去。然后显示把延迟量映射为亮度（直至上限）、把角度映射为色调。',
+   set:'固定：方案 5-State、方法 openpolscope、状态顺序。自由：display_retardance_ceiling_nm（20）、颜色映射、色调偏移、取向彩色视图。',
+   when:'重建设置：研究期间永不。显示：随时，因为存储值永不改变。你比较的每张图都要用同一显示设置。'}
+ ];
+ var Y=118, sel=null, groups={};
+ function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+ // beam
+ el('line',{x1:20,y1:Y,x2:950,y2:Y,stroke:'#5c4a14','stroke-width':6,'stroke-linecap':'round'});
+ el('line',{x1:20,y1:Y,x2:950,y2:Y,stroke:AM,'stroke-width':1.5,'stroke-dasharray':'6 6'});
+ // compensator bracket
+ el('path',{d:'M96 52 v-8 h206 v8',fill:'none',stroke:MUT,'stroke-width':1.2});
+  var t=el('text',{x:199,y:36,fill:MUT,'font-size':12,'text-anchor':'middle'});t.textContent='通用补偿器';
+  el('path',{d:'M396 52 v-8 h164 v8',fill:'none',stroke:MUT,'stroke-width':1.2});
+  t=el('text',{x:478,y:36,fill:MUT,'font-size':12,'text-anchor':'middle'});t.textContent='玻片';
+ P.forEach(function(p){
+   var g=el('g',{'class':'part',tabindex:0,role:'button','aria-label':p.name});
+   var h=(p.k==='glass'||p.k==='tissue'||p.k==='cover')?92:76;
+   el('rect',{x:p.x,y:Y-h/2,width:p.w,height:h,rx:10,fill:p.fill,stroke:CAD[p.cad],'stroke-width':1.5},g);
+   p.lab.forEach(function(L,i){var tt=el('text',{x:p.x+p.w/2,y:Y+h/2+18+i*15,fill:CAD[p.cad],'font-size':12.5,'font-weight':600,'text-anchor':'middle'},g);tt.textContent=L;});
+   g.addEventListener('click',function(){pick(p.k);});
+   g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(p.k);}});
+   groups[p.k]=g;
+ });
+ function chip(c){var n={fixed:'固定',session:'每时段',slide:'每张玻片',any:'随时',sample:'样品'}[c];
+   return '<span class="chip" style="color:'+CAD[c]+'">'+n+'</span>';}
+ function pick(k){var p=P.filter(function(q){return q.k===k;})[0]; sel=k;
+   for(var q in groups) groups[q].setAttribute('class','part'+(q===k?' sel':''));
+   info.innerHTML='<h3 style="margin:0 0 4px">'+p.name+' &nbsp;'+chip(p.cad)+'</h3>'+
+     '<div class="k">在成像中</div><p>'+p.img+'</p>'+
+     '<div class="k">属于它的设置</div><p>'+p.set+'</p>'+
+     '<div class="k">它多久变一次</div><p>'+p.when+'</p>';}
+ pick('glass');
+})();
+
+// ===================== CARD 2: five states for one pixel =====================
+(function(){
+ var cv=gid('cv2'),x=cv.getContext('2d'),W=960,H=330;
+ var sr=gid('s2r'),sa=gid('s2a'),bx=gid('b2x'),r2=gid('r2');
+ var cur=0, exag=true, phase=0;
+ var NAMES=['State0 消光','State1 LC-A -摆动','State2 LC-B +摆动','State3 LC-A +摆动','State4 LC-B -摆动'];
+ var SHORT=['State0','State1','State2','State3','State4'];
+ segButtons('stbtns',[[0,'State0'],[1,'State1'],[2,'State2'],[3,'State3'],[4,'State4']],0,function(k){cur=+k;});
+ bx.onclick=function(){exag=!exag;bx.setAttribute('aria-pressed',exag);bx.textContent=exag?'椭圆按 3× 夸大绘制':'椭圆按真实比例绘制';};
+ var cal=calibrate(pathMat([OPT0])), pal=palette(cal.a,cal.b);
+ function draw(){
+   var R=+sr.value, A=+sa.value; gid('v2r').textContent=R+' nm'; gid('v2a').textContent=A+'°';
+   x.clearRect(0,0,W,H);
+   // ellipse of the light leaving the compensator
+   var cx=150,cy=175,rad=105;
+   txt(x,'到达玻片的光',cx,22,INK,13,'center');
+   x.strokeStyle=HAIR;x.lineWidth=1;x.beginPath();x.arc(cx,cy,rad,0,Math.PI*2);x.stroke();
+   x.beginPath();x.moveTo(cx-rad-8,cy);x.lineTo(cx+rad+8,cy);x.moveTo(cx,cy-rad-8);x.lineTo(cx,cy+rad+8);x.stroke();
+   var k=exag?3:1, da=pal[cur][0]-pal[0][0], db=pal[cur][1]-pal[0][1];
+   var v=compOut(pal[0][0]+k*da,pal[0][1]+k*db), nrm=Math.sqrt(v[0][0]*v[0][0]+v[0][1]*v[0][1]+v[1][0]*v[1][0]+v[1][1]*v[1][1]);
+   function pt(tt){return [cx+rad*Math.SQRT2*(v[0][0]*Math.cos(tt)+v[0][1]*Math.sin(tt))/nrm, cy-rad*Math.SQRT2*(v[1][0]*Math.cos(tt)+v[1][1]*Math.sin(tt))/nrm];}
+   x.strokeStyle=cur===0?CY:AM;x.lineWidth=3;x.beginPath();
+   for(var i=0;i<=120;i++){var p=pt(i/120*Math.PI*2);if(i===0)x.moveTo(p[0],p[1]);else x.lineTo(p[0],p[1]);}x.stroke();
+   phase+=0.04; var d=pt(phase); x.fillStyle='#fff';x.beginPath();x.arc(d[0],d[1],5,0,Math.PI*2);x.fill();
+   txt(x,cur===0?'圆偏振：被检偏器阻挡':'略微椭圆',cx,cy+rad+28,cur===0?CY:AM,12,'center');
+   // bars
+   var Mg=pathMat([OPT0]), Mc=pathMat([{nm:R,deg:A},OPT0]);
+   var Ig=framesM(pal,Mg), Ic=framesM(pal,Mc), mx=0; for(i=0;i<5;i++){mx=Math.max(mx,Ig[i],Ic[i]);}
+   var bx0=330,by0=40,bw=600,bh=210, slot=bw/5;
+   txt(x,'每个状态下的相机亮度',bx0,22,INK,13,'left');
+   x.strokeStyle=HAIR;x.beginPath();x.moveTo(bx0,by0+bh);x.lineTo(bx0+bw,by0+bh);x.stroke();
+   for(i=0;i<5;i++){var sx=bx0+i*slot, on=i===cur;
+     if(on){x.fillStyle='rgba(251,191,36,0.08)';x.fillRect(sx+4,by0-6,slot-8,bh+6);}
+     var hg=Ig[i]/mx*bh, hc=Ic[i]/mx*bh;
+     x.fillStyle='rgba(154,166,196,0.75)';x.fillRect(sx+slot*0.18,by0+bh-hg,slot*0.28,hg);
+     x.fillStyle=GREEN;x.fillRect(sx+slot*0.54,by0+bh-hc,slot*0.28,hc);
+     txt(x,SHORT[i],sx+slot/2,by0+bh+16,on?AM:MUT,12,'center',on?'600':'');
+   }
+   txt(x,'■ 空玻片',bx0,by0+bh+40,'rgba(154,166,196,0.95)',12,'left');
+   txt(x,'■ 胶原像素',bx0+120,by0+bh+40,GREEN,12,'left');
+   var rc=recon(abCoef(Ic));
+   r2.innerHTML='<b>'+NAMES[cur]+'</b>. '+(cur===0?'空玻片几乎全黑；胶原像素泄漏的光与其延迟量成正比，但仅凭这一帧无法判断其角度。':'空玻片在四个摆动状态中亮度相同。胶原像素在某些状态更亮，而哪些状态取决于它的角度。')+
+     ' 由五帧得到：<b>'+f1(rc[0])+' nm 在 '+rc[1].toFixed(0)+'°</b>（设定：'+R+' nm 在 '+A+'°）。';
+   requestAnimationFrame(draw);
+ }
+ draw();
+})();
+
+// ===================== CARD 3: calibration search =====================
+(function(){
+ var cv=gid('cv3'),x=cv.getContext('2d'),W=960,H=380;
+ var sd=gid('s3d'),bcal=gid('b3cal'),r3=gid('r3');
+ var slide='A', calSlide='A', calDrift=0, pal=null, anim=null, animI=0;
+ var A0=0.25,B0=0.5,SPAN=0.065, N=110, off=document.createElement('canvas'); off.width=N; off.height=N;
+ var hx=60,hy=30,hs=300, heatKey='';
+ function drift(){var f=(+sd.value)/100; return [0.03*f,-0.022*f];}
+ function Mpath(){return pathMat([slideAt(slide,0),OPT0]);}
+ function doCal(animate){var d=drift(), k=calibrate(Mpath(),d[0],d[1]); pal=palette(k.a,k.b); calSlide=slide; calDrift=+sd.value;
+   if(animate){anim=k.path; animI=0;}}
+ doCal(false);
+ segButtons('slbtns3',[['A','玻片 A'],['B','玻片 B'],['C','玻片 C（有应变盖玻片）']],'A',function(k){slide=k;anim=null;draw();});
+ sd.oninput=function(){anim=null;draw();};
+ bcal.onclick=function(){doCal(true);step();};
+ function step(){if(!anim)return; animI++; draw(); if(animI<anim.length) setTimeout(step,140); else {anim=null;draw();}}
+ function heat(M,d){var key=slide+'|'+sd.value; if(key===heatKey)return; heatKey=key;
+   var ctx=off.getContext('2d'), im=ctx.createImageData(N,N), lo=Math.log(FLOOR), hi=Math.log(0.06);
+   for(var j=0;j<N;j++)for(var i=0;i<N;i++){var a=A0-SPAN+2*SPAN*i/(N-1), b=B0+SPAN-2*SPAN*j/(N-1);
+     var t=(Math.log(intensityM(a+d[0],b+d[1],M))-lo)/(hi-lo); t=Math.max(0,Math.min(1,t)); var o=(j*N+i)*4;
+     im.data[o]=(40+215*Math.pow(t,1.6))|0; im.data[o+1]=(18+200*Math.pow(t,1.1))|0; im.data[o+2]=(60+150*Math.sqrt(t))|0; im.data[o+3]=255;}
+   ctx.putImageData(im,0,0);}
+ function toXY(a,b){return [hx+(a-(A0-SPAN))/(2*SPAN)*hs, hy+((B0+SPAN)-b)/(2*SPAN)*hs];}
+ function draw(){
+   var d=drift(), M=Mpath(); gid('v3d').textContent=(+sd.value===0)?'none':(d[0].toFixed(3)+' waves');
+   heat(M,d); x.clearRect(0,0,W,H);
+   x.imageSmoothingEnabled=true; x.drawImage(off,hx,hy,hs,hs); x.strokeStyle=HAIR;x.strokeRect(hx,hy,hs,hs);
+   txt(x,'消光状态亮度（越暗 = 光越少）',hx,14,INK,13,'left');
+   txt(x,'LC-A（波长）',hx+hs/2,hy+hs+30,MUT,12,'center');
+   txt(x,(A0-SPAN).toFixed(3),hx,hy+hs+14,MUT,11,'left');txt(x,(A0+SPAN).toFixed(3),hx+hs,hy+hs+14,MUT,11,'right');
+   x.save();x.translate(hx-34,hy+hs/2);x.rotate(-Math.PI/2);txt(x,'LC-B（波长）',0,0,MUT,12,'center');x.restore();
+   txt(x,(B0+SPAN).toFixed(3),hx-6,hy+6,MUT,11,'right');txt(x,(B0-SPAN).toFixed(3),hx-6,hy+hs-6,MUT,11,'right');
+   x.save();x.beginPath();x.rect(hx,hy,hs,hs);x.clip();
+   // true minimum for this path
+   var tm=calibrate(M,d[0],d[1]), p=toXY(tm.a,tm.b);
+   x.strokeStyle=GREEN;x.lineWidth=2;x.beginPath();x.moveTo(p[0]-8,p[1]);x.lineTo(p[0]+8,p[1]);x.moveTo(p[0],p[1]-8);x.lineTo(p[0],p[1]+8);x.stroke();
+   // search path animation
+   if(anim){x.strokeStyle=AM;x.lineWidth=1.5;x.setLineDash([3,3]);x.beginPath();
+     for(var i=0;i<Math.min(animI,anim.length);i++){var q=toXY(anim[i][0],anim[i][1]);if(i===0)x.moveTo(q[0],q[1]);else x.lineTo(q[0],q[1]);}x.stroke();x.setLineDash([]);}
+   // palette
+   var show=anim?null:pal;
+   if(show){for(i=1;i<5;i++){var s=toXY(show[i][0],show[i][1]);x.fillStyle=MAG;x.beginPath();x.arc(s[0],s[1],4,0,Math.PI*2);x.fill();}
+     var e=toXY(show[0][0],show[0][1]);x.strokeStyle=AM;x.lineWidth=2.5;x.beginPath();x.arc(e[0],e[1],9,0,Math.PI*2);x.stroke();}
+   x.restore();
+   // legend
+   var lx=hx+hs+30;
+   txt(x,'○ 校准后的 State0',lx,hy+8,AM,12,'left'); txt(x,'● 摆动状态',lx,hy+26,MAG,12,'left'); txt(x,'+ 当前此光路的最暗点',lx,hy+44,GREEN,12,'left');
+   // ER gauge
+   var Iext=pal?intensityM(pal[0][0]+d[0],pal[0][1]+d[1],M):1, ER=erOf(Iext);
+   var gx=lx, gy=hy+90, gw=W-lx-30, gh=18, MAXER=320;
+   txt(x,'消光比',gx,gy-14,INK,13,'left');
+   function band(a,b,c){x.fillStyle=c;x.fillRect(gx+gw*a/MAXER,gy,gw*(b-a)/MAXER,gh);}
+   band(0,80,'rgba(244,114,182,0.35)');band(80,100,'rgba(251,191,36,0.4)');band(100,MAXER,'rgba(60,224,166,0.3)');
+   var mxp=gx+gw*Math.min(ER,MAXER)/MAXER; x.fillStyle='#fff';x.fillRect(mxp-2,gy-5,4,gh+10);
+   txt(x,'差',gx+gw*40/MAXER,gy+gh+14,MAG,11,'center');txt(x,'可接受',gx+gw*90/MAXER,gy+gh+14,AM,11,'center');txt(x,'好',gx+gw*200/MAXER,gy+gh+14,GREEN,11,'center');
+   txt(x,ER.toFixed(0),mxp,gy+gh+30,'#fff',14,'center','700');
+   // swing balance on clear glass
+   var I=pal?framesM(pal.map(function(q){return [q[0]+d[0],q[1]+d[1]];}),M):[0,0,0,0,0];
+   var sw=I.slice(1), mean=(sw[0]+sw[1]+sw[2]+sw[3])/4, spread=(Math.max.apply(null,sw)-Math.min.apply(null,sw))/(mean-I[0])*100;
+   var by=gy+80, bh=110, bw=(gw-20)/5, mxI=Math.max.apply(null,I);
+   txt(x,'洁净玻片上的五种状态',gx,by-12,INK,13,'left');
+   for(i=0;i<5;i++){var hh=I[i]/mxI*bh; x.fillStyle=i===0?CY:MAG; x.fillRect(gx+i*(bw+5),by+bh-hh+10,bw,hh); txt(x,'S'+i,gx+i*(bw+5)+bw/2,by+bh+22,MUT,11,'center');}
+   txt(x,'摆动状态相差 '+spread.toFixed(0)+'%',gx,by+bh+44,spread>10?MAG:MUT,12,'left');
+   var grade=ER>=100?'好':(ER>=80?'可接受':'差');
+   if(anim){r3.innerHTML='正在搜索：每一步把一片液晶移向更少的光，当两个方向都无改善时步长减半。';return;}
+   var msg='校准所用玻片：<b>'+SLIDES[calSlide].label+'</b>'+'。消光比 <b>'+ER.toFixed(0)+'</b>（'+grade+'）。 ';
+   if(slide!==calSlide||+sd.value!==calDrift){
+     msg+=(+sd.value!==calDrift?'液晶已漂移，因此整张图在调色板下移动了。 ':'')+(slide!==calSlide?'这张玻片附加了不同的残余，所以最暗点（+）略移了一点。 ':'')+
+       '摆动状态在洁净玻片上不再平衡。 '+(ER<100?'<b>重新校准。</b>':'仍可用；背景会吸收差异，但重新校准可恢复它。');
+   } else msg+='State0 位于最暗点，四个摆动状态在洁净玻片上相匹配。';
+   r3.innerHTML=msg;
+ }
+ draw();
+})();
+
+// ===================== CARD 4: mosaic + background =====================
+(function(){
+ var cv=gid('cv4'),x=cv.getContext('2d'),W=960,H=410;
+ var r4=gid('r4'), sc=gid('s4c');
+ var stage='B', cal='A', bgMode='none', view='ret';
+ var OTHER={A:'B',B:'A',C:'A'};
+ var off=document.createElement('canvas'); off.width=MW; off.height=TH;
+ var cache={};
+ function result(){var key=stage+cal+bgMode; if(cache[key]) return cache[key];
+   var pal=paletteFor(cal), bg=null, prev=(cal==='A')?'B':'A';
+   if(bgMode==='match') bg=bgAB(stage,pal);
+   else if(bgMode==='other') bg=bgAB(OTHER[stage],pal);
+   else if(bgMode==='oldcal') bg=bgAB(stage,paletteFor(prev));
+   var res=reconstructMosaic(stage,cal,bg); res.stats=mosaicStats(res); return (cache[key]=res);}
+ var SL=[['A','玻片 A'],['B','玻片 B'],['C','玻片 C']];
+ segButtons('slbtns4',SL,stage,function(k){stage=k;draw();});
+ segButtons('calbtns4',SL,cal,function(k){cal=k;draw();});
+ segButtons('bgbtns4',[['none','无'],['match','这张玻片、这次校准'],['other','来自另一张玻片'],['oldcal','这张玻片、重新校准之前']],bgMode,function(k){bgMode=k;draw();});
+ gid('b4ret').onclick=function(){view='ret';gid('b4ret').setAttribute('aria-pressed',true);gid('b4ori').setAttribute('aria-pressed',false);draw();};
+ gid('b4ori').onclick=function(){view='ori';gid('b4ori').setAttribute('aria-pressed',true);gid('b4ret').setAttribute('aria-pressed',false);draw();};
+ sc.oninput=draw;
+ function draw(){
+   var ceil=+sc.value; gid('v4c').textContent=ceil+' nm';
+   var res=result(), ctx=off.getContext('2d'), im=ctx.createImageData(MW,TH);
+   for(var i=0;i<MW*TH;i++){var t=Math.min(1,res.R[i]/ceil), o=i*4, c;
+     if(view==='ret'){var g=(t*255)|0; c=[g,g,g];} else c=azRGB(res.AZ[i],t);
+     im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=255;}
+   ctx.putImageData(im,0,0);
+   x.clearRect(0,0,W,H);
+   var ix=20,iy=46,iw=920,ih=iw*TH/MW;
+   x.imageSmoothingEnabled=false; x.drawImage(off,ix,iy,iw,ih);
+   x.strokeStyle='rgba(251,191,36,0.55)';x.setLineDash([4,4]);x.lineWidth=1;
+   for(var k=1;k<NT;k++){var sx=ix+iw*k/NT;x.beginPath();x.moveTo(sx,iy);x.lineTo(sx,iy+ih);x.stroke();}
+   x.setLineDash([]);
+   for(k=0;k<NT;k++) txt(x,'拼块 '+(k+1),ix+iw*(k+0.5)/NT,iy-10,MUT,12,'center');
+   txt(x,(view==='ret'?'延迟量':'取向')+' · 载物台上 '+SLIDES[stage].label+'，校准所用 '+SLIDES[cal].label,ix,14,INK,13,'left');
+   // key
+   var ky=iy+ih+14, kw=300;
+   if(view==='ret'){var gr=x.createLinearGradient(ix,0,ix+kw,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'#fff');x.fillStyle=gr;x.fillRect(ix,ky,kw,12);
+     txt(x,'0',ix,ky+24,MUT,11,'left');txt(x,ceil+' nm 及以上',ix+kw,ky+24,MUT,11,'right');}
+   else{for(var a=0;a<180;a++){var c2=azRGB(a,1);x.fillStyle='rgb('+c2[0]+','+c2[1]+','+c2[2]+')';x.fillRect(ix+a*kw/180,ky,kw/180+1,12);}
+     txt(x,'0°',ix,ky+24,MUT,11,'left');txt(x,'90°',ix+kw/2,ky+24,MUT,11,'center');txt(x,'180°  （亮度 = 延迟量）',ix+kw,ky+24,MUT,11,'left');}
+   var s=res.stats, ok=s.glass<0.8&&Math.abs(s.fiber-s.fiberTrue)<0.8;
+   var lines='空玻片读出 <b>'+f2(s.glass)+' nm</b>'+(s.glassCoh>0.8&&s.glass>0.5?'（几乎全在 <b>'+s.glassAz.toFixed(0)+'°</b>，所以在取向视图中是一种色调）':'')+'，本应为 0。 '+
+     '最亮纤维：<b>'+f1(s.fiber)+' nm</b>（真实 '+f1(s.fiberTrue)+' nm），角度偏差 <b>'+f1(s.fiberAz)+'°</b>。 '+
+     '拼块接缝处的跳变：<b>'+f2(Math.max(0,s.seam))+' nm</b>。 ';
+   var why={none:'没有背景时，镜片应变在每个拼块中重复（接缝），玻片自身的残余也留在里面。',
+     match:'背景描述了相同的光学系统、玻片、校准和曝光，所以它会抵消。剩下的小量差异是玻片在采集背景处（拼块 1 左侧）与各拼块之间的变化，这正是背景应靠近成像位置采集的原因。',
+     other:'接缝消失了，因为两张玻片共用相同的镜片，但每个值都因两张玻片之间的差异而偏移。<b>拼接图干净并不能证明背景是正确的。</b>',
+     oldcal:'在这张玻片上采集，但用的是之前的调色板，所以它描述的是不同的消光点。<b>QPSC 会拒绝这个背景</b>，转而重建未校正结果，如同没有背景一样。所示图像是默默复用会得到的结果。'}[bgMode];
+   if(bgMode==='match'&&cal!==stage) why+=' 校准来自另一张玻片，但背景是在这张玻片上、通过同一校准采集的，所以它仍会抵消。是背景在做校正。正如 OpenPolScope 所建议的，在每张玻片上重新校准，能让消光比和摆动平衡保持最佳状态。';
+   r4.innerHTML=lines+'<br>'+why+(ok?' <b style="color:#3CE0A6">[OK]</b>':'');
+ }
+ draw();
+})();
+
+// ===================== CARD 6: what do I redo? =====================
+(function(){
+ var ids=['session','optics','camera','exposure','slide','er'], q={};
+ function val(){ids.forEach(function(i){q[i]=gid('q-'+i).checked;});}
+ function li(need,opt,t,why){return '<li class="'+(need||opt?'':'skip')+'"><b>'+t+'</b>'+(opt?' <span class="chip c-am" style="color:#FBBF24">推荐</span>':'')+(need?'':' <span class="chip" style="color:#9AA6C4">不需要</span>')+'<span class="why">'+why+'</span></li>';}
+ function render(){val();
+   var cam=q.camera, calNeed=q.session||q.optics||q.camera||q.er||q.slide, calOpt=false, bgNeed=calNeed||calOpt||q.exposure||q.slide;
+   var h='';
+   h+=li(cam,false,'相机与黑电平',cam?'在 Micro-Manager 中：关闭增益自动和曝光自动、关闭 gamma、12/16 位。校准随后以该格式的计数测量黑电平，Apply 会提供它。':'相机没有任何变化；“可以采集了吗？”框在每次运行时都会重新检查自动增益、gamma 和位深。');
+   h+=li(calNeed,calOpt,'在洁净视野上校准液晶，然后应用到采集',
+     calNeed?(q.slide&&!q.session&&!q.optics&&!q.camera&&!q.er?'OpenPolScope 建议在每张新玻片上、靠近你将成像的区域重新校准：玻片会附加自己的残余延迟量，它因玻片而异。':q.er?'低消光比意味着 State0 已不在此光路的消光点上。':q.optics?'光路变了，所以消光点移动了。':q.camera?'相机改变后要重新校准，这样调色板和黑电平一起测量。':'液晶在时段之间会漂移；在灯和液晶预热后再测量调色板。')+' 选择一个没有组织、灰尘或气泡的视野；设置“测量区域”以避免边缘杂物。':
+     calOpt?'在新玻片上可选：它吸收这张玻片的均匀残余并重新平衡摆动状态。如果消光比仍然良好，下面的背景会自行校正差异。':'同时段、同光路、消光比正常：已应用的校准仍然有效。');
+   h+=li(q.exposure,false,'设置曝光',q.exposure?'五种状态共用一个曝光。让最亮的摆动状态远低于削波。校准不依赖于曝光，因此无需为此重新校准。':'保持研究其余部分所用的曝光。');
+   h+=li(bgNeed,false,'采集背景',bgNeed?'在这张玻片的洁净区域，靠近你将成像的位置，离焦 10&ndash;20&nbsp;&micro;m，在该玻片装置及你将使用的每个物镜的背景配置文件中。 '+((calNeed||calOpt)?'每次校准都会使旧背景失效（QPSC 会拒绝它）。 ':'')+(q.exposure?'它是在配置的曝光下采集的，所以曝光改变需要新的背景。 ':'')+(q.slide?'新玻片有它自己的玻璃、盖玻片和封片剂残余。':''):'同玻片、同校准、同曝光：现有背景仍然有效。');
+   h+=li(true,false,'检查“可以采集了吗？”框，然后采集','它确认服务器配置匹配、校准已应用、黑电平已设置、存在与此校准匹配的背景、相机和液晶波长正确。先处理修复行；检查行值得一看。');
+   gid('steps').innerHTML=h;}
+ ids.forEach(function(i){gid('q-'+i).addEventListener('change',render);});
+ render();
+})();
+
+})();
+</script>
+</body></html>

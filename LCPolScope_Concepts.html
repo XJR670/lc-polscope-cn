@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC-PolScope — 概念交互</title>
+<style>
+:root{--bg:#0B1020;--panel:#151B30;--panel2:#101A30;--ink:#FFFFFF;--mut:#9AA6C4;--cy:#22D3EE;--mag:#F472B6;--am:#FBBF24;--green:#3CE0A6;--hair:#27304F;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;}
+.wrap{max-width:980px;margin:0 auto;padding:30px 20px 70px;}
+.eyebrow{color:var(--cy);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin:0 0 6px;}
+h1{font-size:26px;margin:0 0 6px;font-weight:800;}
+h2{font-size:20px;margin:0 0 6px;font-weight:800;}
+.lede{color:var(--mut);font-size:14px;margin:0 0 14px;}
+.intro{color:var(--mut);font-size:14.5px;margin:0 0 10px;}
+.card{background:var(--panel);border:1px solid var(--hair);border-radius:14px;padding:20px;margin:22px 0;}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#0c1322;}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:14px 0 4px;}
+.controls label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:6px;min-width:200px;}
+.controls label .v{color:var(--ink);font-weight:600;}
+input[type=range]{accent-color:var(--cy);width:100%;}
+button{background:var(--panel2);color:var(--ink);border:1px solid var(--hair);border-radius:9px;padding:8px 13px;font-size:13px;cursor:pointer;font-family:inherit;}
+button:hover{border-color:var(--cy);}
+button[aria-pressed=true]{border-color:var(--cy);color:var(--cy);}
+.readout{font-size:13.5px;color:var(--mut);margin-top:10px;}
+.readout b{color:var(--ink);}
+footer{color:var(--mut);font-size:12.5px;margin-top:26px;border-top:1px solid var(--hair);padding-top:16px;}
+footer a{color:var(--am);text-decoration:none;}
+.refs{margin:6px 0 0;padding-left:20px;color:var(--mut);font-size:13.5px;}
+.refs li{margin:8px 0;}
+.refs a{color:var(--am);text-decoration:none;}
+.refs b{color:var(--ink);}
+</style></head>
+<body><div class="wrap">
+<div class="eyebrow">LC-PolScope &middot; 概念交互</div>
+<h1>用偏振光读出双折射 &mdash; 六个要点</h1>
+<p class="intro">这是偏振态小部件的配套内容。下面每张卡片讲清一个要点，从<b>仪器为何存在</b>，一直讲到<b>如何解读</b>它的图像。无需光学基础 &mdash; 拖动滑块观察即可。</p>
+
+<section class="card">
+<div class="eyebrow">1 &middot; 动机</div>
+<h2>正交偏振片 vs. PolScope</h2>
+<p class="lede"><b>为什么重要：</b>经典的偏光显微镜（两片正交偏振片）能<b>看到</b>双折射，但倾斜的样品每转一整圈会变暗四次 &mdash; 所以亮度取决于取向，你什么也测不出来。圆偏振照明（PolScope 的诀窍）让同一样品在<b>每个</b>角度都保持明亮。旋转样品并对比一下。</p>
+<canvas id="cv1" width="900" height="360"></canvas>
+<div class="controls">
+  <label><span>旋转样品 &nbsp;<span class="v" id="v1t">20&deg;</span></span><input type="range" id="s1t" min="0" max="360" value="20"></label>
+  <label><span>样品延迟量 &Gamma; &nbsp;<span class="v" id="v1g">90&deg;</span></span><input type="range" id="s1g" min="0" max="180" value="90"></label>
+  <button id="b1mode" aria-pressed="false">模式：正交偏振片</button>
+  <button id="b1spin" aria-pressed="false">自动旋转：关</button>
+</div>
+<div class="readout">当前相机亮度：<b id="r1">&mdash;</b>。 <span id="n1"></span></div>
+</section>
+
+<section class="card">
+<div class="eyebrow">2 &middot; 物理来源</div>
+<h2>双折射从何而来</h2>
+<p class="lede"><b>为什么重要：</b>延迟量并非魔法 &mdash; 它来自<b>有序排列的分子</b>（微管、胶原、脂质双分子层、淀粉）。构建单元排列得越整齐、数量越多，延迟量就越大。调节有序度和密度，观察测得的信号如何增长。</p>
+<canvas id="cv2" width="900" height="340"></canvas>
+<div class="controls">
+  <label><span>分子有序度（排列） &nbsp;<span class="v" id="v2o">0.70</span></span><input type="range" id="s2o" min="0" max="100" value="70"></label>
+  <label><span>密度（数量） &nbsp;<span class="v" id="v2d">0.70</span></span><input type="range" id="s2d" min="10" max="100" value="70"></label>
+  <label><span>取向 &nbsp;<span class="v" id="v2a">30&deg;</span></span><input type="range" id="s2a" min="0" max="180" value="30"></label>
+  <button id="b2mt">微管</button><button id="b2col">胶原</button><button id="b2lip">脂质双分子层</button><button id="b2rnd">无序</button>
+</div>
+<div class="readout">所得延迟量 &Gamma; &approx; <b id="r2g">&mdash;</b>，慢轴 &approx; <b id="r2a">&mdash;</b>。 <span id="n2"></span></div>
+</section>
+
+<section class="card">
+<div class="eyebrow">3 &middot; 这个量</div>
+<h2>延迟量 = &Delta;n &times; 厚度</h2>
+<p class="lede"><b>为什么重要：</b>PolScope 报告的是<b>以纳米为单位的延迟量</b>，而不是原始亮度。延迟量是慢波落后于快波的距离：双折射 &Delta;n 乘以穿过样品的光程。更厚或更有序 &rarr; 延迟量更大。看看两者如何共同作用。</p>
+<canvas id="cv3" width="900" height="300"></canvas>
+<div class="controls">
+  <label><span>双折射 &Delta;n &nbsp;<span class="v" id="v3n">0.010</span></span><input type="range" id="s3n" min="0" max="50" value="10"></label>
+  <label><span>样品厚度 &nbsp;<span class="v" id="v3d">5.0 &micro;m</span></span><input type="range" id="s3d" min="0" max="400" value="50"></label>
+</div>
+<div class="readout">延迟量 &approx; <b id="r3nm">&mdash;</b> = <b id="r3l">&mdash;</b> 个波长。正交偏振片之间的亮度：<b id="r3b">&mdash;</b>。 <span id="n3"></span></div>
+</section>
+
+<section class="card">
+<div class="eyebrow">4 &middot; 采集</div>
+<h2>五帧变成两幅图</h2>
+<p class="lede"><b>为什么重要：</b>PolScope 不是只拍一张 &mdash; 它在不同液晶设置下拍好几张，然后进行计算。这里一个有四个区域的样品在五种偏振设置下成像（顶行是原始帧）；按下计算后，它们被合并成一幅<b>延迟量图</b>和一幅<b>取向图</b>。</p>
+<canvas id="cv4" width="900" height="380"></canvas>
+<div class="controls">
+  <button id="b4go" aria-pressed="false">播放采集</button>
+  <button id="b4comp">计算图像</button>
+</div>
+<div class="readout"><span id="n4">五帧原始图像看起来只是亮度变化；数学运算把它们变成定量图像。</span></div>
+</section>
+
+<section class="card">
+<div class="eyebrow">5 &middot; 解读图像</div>
+<h2>取向色环</h2>
+<p class="lede"><b>为什么重要：</b>PolScope 的取向图是伪彩色的 &mdash; <b>色调 = 慢轴角度</b>，<b>亮度 = 延迟量</b>。一旦掌握这个图例，你就能一眼读出结构方向。旋转纤维，观察每种颜色在色环上移动。</p>
+<canvas id="cv5" width="900" height="360"></canvas>
+<div class="controls">
+  <label><span>旋转结构 &nbsp;<span class="v" id="v5r">0&deg;</span></span><input type="range" id="s5r" min="0" max="180" value="0"></label>
+  <label><span>延迟量（亮度） &nbsp;<span class="v" id="v5g">0.70</span></span><input type="range" id="s5g" min="10" max="100" value="70"></label>
+</div>
+<div class="readout"><span id="n5">这条螺旋一次性贯穿所有取向，因此它展示了整个图例；旋转它会改变形状（观察白色尖端）并移动所有颜色。相反方向共享同一颜色——取向是以 180&deg; 为模定义的。</span></div>
+</section>
+
+<section class="card">
+<div class="eyebrow">6 &middot; 一个解读陷阱</div>
+<h2>正双折射 vs. 负双折射</h2>
+<p class="lede"><b>为什么重要：</b>测得的慢轴<b>并非总是</b>沿结构方向。对于正双折射（如微管），慢轴<b>沿</b>纤维方向；对于负双折射（如脂质膜，相对于其酰基链），测得的慢轴<b>垂直于</b>结构。搞错符号，你就会把取向读错 90&deg;。</p>
+<canvas id="cv6" width="900" height="320"></canvas>
+<div class="controls">
+  <button id="b6sign" aria-pressed="false">符号：正（慢轴 &parallel; 结构）</button>
+</div>
+<div class="readout"><span id="n6"></span></div>
+</section>
+
+<!--lcnav--><div role="navigation" aria-label="LC-PolScope 指南" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:28px 0 10px;padding:12px 14px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(15,23,42,.55);font-size:13.5px;line-height:1.9;color:#cbd5e1;"><b style="color:#fff;white-space:nowrap;">LC-PolScope 指南</b><a href="LCPolScope_Birefringence.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">1. 偏振态</a><span aria-current="page" style="white-space:nowrap;color:#fff;font-weight:600;">2. 概念交互</span><a href="LCPolScope_Simulator.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">3. 我们仪器的模拟器</a><a href="LCPolScope_Settings.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">4. 设置、校准与背景</a><a href="LCPolScope_Image_Workflow.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">5. 成像与识别错误</a><a href="LCPolScope_QPSC_Walkthrough.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">6. 操作员手册（QPSC）</a><a href="LCPolScope_QPSC_Troubleshooting.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">7. 见此现象，查此原因</a><a href="lc-polscope/" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">8. 物理模拟器与实验指南</a></div><!--/lcnav-->
+<footer>
+LC-PolScope 原理的教学简化。亮度使用琼斯矩阵运算的闭式解（正交偏振透射、圆偏振进/圆偏振出）。真实仪器让两片液晶依次经过特定设置；五帧卡片把这些映射为一个消光参考加上四个补偿器偏置方向（0°、45°、90°、135°）——即经典的背景加四帧方案。<br>
+参考文献：Oldenbourg &amp; Mei，<a href="https://doi.org/10.1111/j.1365-2818.1995.tb03669.x">J. Microsc. 180:140 (1995)</a>；Shribak &amp; Oldenbourg，<a href="https://doi.org/10.1364/AO.42.003009">Appl. Opt. 42:3009 (2003)</a>；<a href="https://openpolscope.org/docs/Pol-Acquisition-Manual-3.0.pdf">OpenPolScope 手册</a>。<br>
+下一步：<a href="LCPolScope_Settings.html">设置、校准与背景</a>，介绍操作员控制什么、多久变化一次。
+</footer>
+</div>
+<script>
+(function(){
+"use strict";
+var TAU=Math.PI*2, D2R=Math.PI/180;
+function gid(i){return document.getElementById(i);}
+// 共享色调映射：方位角 0..180 度 -> 完整色相环，明度 0..1
+function azCol(azDeg, val){
+  var h=((azDeg%180)/180)*360, s=0.85, v=Math.max(0,Math.min(1,val));
+  var c=v*s, hp=h/60, xx=c*(1-Math.abs(hp%2-1)), m=v-c, r=0,g=0,b=0;
+  if(hp<1){r=c;g=xx;}else if(hp<2){r=xx;g=c;}else if(hp<3){g=c;b=xx;}
+  else if(hp<4){g=xx;b=c;}else if(hp<5){r=xx;b=c;}else{r=c;b=xx;}
+  return 'rgb('+((r+m)*255|0)+','+((g+m)*255|0)+','+((b+m)*255|0)+')';
+}
+function gray(v){v=Math.max(0,Math.min(1,v));var g=(v*255)|0;return 'rgb('+g+','+g+','+g+')';}
+function arrow(x,cx,cy,ang,len,col,w){ // 双头慢轴刻度
+  var dx=Math.cos(ang)*len, dy=Math.sin(ang)*len;
+  x.strokeStyle=col;x.lineWidth=w||3;x.beginPath();
+  x.moveTo(cx-dx,cy-dy);x.lineTo(cx+dx,cy+dy);x.stroke();
+}
+function txt(x,s,px,py,col,sz,al){x.fillStyle=col;x.font=(sz||13)+'px system-ui,sans-serif';x.textAlign=al||'left';x.textBaseline='middle';x.fillText(s,px,py);}
+// 确定性伪随机
+function rnd(i){var s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s);}
+var CY='#22D3EE',MAG='#F472B6',AM='#FBBF24',GREEN='#3CE0A6',MUT='#9AA6C4',INK='#e8edf8',HAIR='#27304F';
+
+// ===================== 组件 1：正交偏振 vs PolScope =====================
+(function(){
+ var cv=gid('cv1'),x=cv.getContext('2d'),W=900,H=360;
+ var st=gid('s1t'),sg=gid('s1g'),v1t=gid('v1t'),v1g=gid('v1g');
+ var bm=gid('b1mode'),bs=gid('b1spin'),r1=gid('r1'),n1=gid('n1');
+ var polscope=false,spin=false,th=20;
+ bm.onclick=function(){polscope=!polscope;bm.setAttribute('aria-pressed',polscope);bm.textContent='模式：'+(polscope?'圆偏振（PolScope）':'正交偏振片');};
+ bs.onclick=function(){spin=!spin;bs.setAttribute('aria-pressed',spin);bs.textContent='自动旋转：'+(spin?'开':'关');};
+ st.oninput=function(){th=+st.value;};
+ function bright(thDeg,Gdeg){var t=thDeg*D2R,G=Gdeg*D2R;
+   if(polscope) return Math.sin(G/2)*Math.sin(G/2);
+   return Math.sin(2*t)*Math.sin(2*t)*Math.sin(G/2)*Math.sin(G/2);}
+ function draw(){
+   x.clearRect(0,0,W,H);
+   var thv=spin?th:(+st.value); if(spin){th=(th+0.8)%360;} st.value=th|0; v1t.textContent=(th|0)+'°';
+   var G=+sg.value; v1g.textContent=G+'°';
+   // ---- 左侧示意图 ----
+   var axY=140, x0=40, x1=430;
+   x.strokeStyle=HAIR;x.lineWidth=2;x.beginPath();x.moveTo(x0,axY);x.lineTo(x1,axY);x.stroke();
+   // 光源
+   txt(x,'光',x0+8,axY-58,MUT,12,'center');
+   x.fillStyle=AM;x.beginPath();x.arc(x0+8,axY,9,0,TAU);x.fill();
+   // 偏振片
+   var pX=130;
+   txt(x,polscope?'圆偏振':'偏振片',pX,axY-58,MUT,12,'center');
+   x.strokeStyle=CY;x.lineWidth=2.5;
+   if(polscope){x.beginPath();x.arc(pX,axY,16,0,TAU);x.stroke();
+     x.beginPath();x.arc(pX,axY,16,-0.5,1.6);x.stroke();
+     x.beginPath();x.moveTo(pX+13,axY-9);x.lineTo(pX+16,axY-2);x.lineTo(pX+9,axY-2);x.closePath();x.fillStyle=CY;x.fill();}
+   else{x.beginPath();x.moveTo(pX,axY-16);x.lineTo(pX,axY+16);x.stroke();}
+   // 样品
+   var sX=255, ta=thv*D2R;
+   txt(x,'样品',sX,axY-58,MUT,12,'center');
+   x.save();x.translate(sX,axY);x.rotate(ta);
+   x.fillStyle='rgba(60,224,166,0.16)';x.strokeStyle=GREEN;x.lineWidth=2;
+   x.beginPath();x.ellipse(0,0,30,11,0,0,TAU);x.fill();x.stroke();
+   arrow(x,0,0,0,26,GREEN,2.5); // 慢轴沿长轴方向
+   x.restore();
+   // 检偏器
+   var aX=375;
+   txt(x,polscope?'圆偏振':'检偏器',aX,axY-58,MUT,12,'center');
+   x.strokeStyle=MAG;x.lineWidth=2.5;
+   if(polscope){x.beginPath();x.arc(aX,axY,16,0,TAU);x.stroke();
+     x.beginPath();x.arc(aX,axY,16,2.6,4.7);x.stroke();}
+   else{x.beginPath();x.moveTo(aX-16,axY);x.lineTo(aX+16,axY);x.stroke();}
+   // 探测器亮度
+   var I=bright(thv,G);
+   txt(x,'相机',x1-8,axY-58,MUT,12,'center');
+   x.fillStyle=gray(I);x.strokeStyle=HAIR;x.lineWidth=2;
+   x.beginPath();x.arc(x1-8,axY,18,0,TAU);x.fill();x.stroke();
+   // ---- 右侧图：亮度 vs 旋转 ----
+   var px=510,py=40,pw=350,ph=210;
+   x.strokeStyle=HAIR;x.lineWidth=1;x.strokeRect(px,py,pw,ph);
+   txt(x,'亮度 vs 样品旋转',px,py-14,INK,13,'left');
+   txt(x,'0°',px,py+ph+14,MUT,11,'center');txt(x,'180°',px+pw/2,py+ph+14,MUT,11,'center');txt(x,'360°',px+pw,py+ph+14,MUT,11,'center');
+   function plot(fn,col,wd){x.strokeStyle=col;x.lineWidth=wd;x.beginPath();
+     for(var i=0;i<=180;i++){var a=i*2;var I=fn(a);var xx=px+(a/360)*pw;var yy=py+ph-I*ph;if(i===0)x.moveTo(xx,yy);else x.lineTo(xx,yy);}x.stroke();}
+   var Gn=G;
+   plot(function(a){return Math.sin(2*a*D2R)*Math.sin(2*a*D2R)*Math.sin(Gn*D2R/2)*Math.sin(Gn*D2R/2);},'rgba(34,211,238,0.55)',2);
+   plot(function(a){return Math.sin(Gn*D2R/2)*Math.sin(Gn*D2R/2);},'rgba(244,114,182,0.85)',2.5);
+   // 标记
+   var mx=px+(thv/360)*pw, mi=bright(thv,G);
+   x.strokeStyle=AM;x.lineWidth=1;x.setLineDash([3,3]);x.beginPath();x.moveTo(mx,py);x.lineTo(mx,py+ph);x.stroke();x.setLineDash([]);
+   x.fillStyle=AM;x.beginPath();x.arc(mx,py+ph-mi*ph,5,0,TAU);x.fill();
+   txt(x,'● 正交偏振片',px,py+ph+34,'rgba(34,211,238,0.85)',12,'left');
+   txt(x,'● PolScope（圆偏振）',px+170,py+ph+34,MAG,12,'left');
+   r1.textContent=(I*100).toFixed(0)+'%';
+   n1.textContent=polscope?'圆偏振进、圆偏振出：亮度是平的——方向不再掩盖信号。':'正交偏振片：样品在 0°/90°/180°/270° 处消失——每转一圈有四次变黑。';
+   requestAnimationFrame(draw);
+ }
+ draw();
+})();
+
+// ===================== 组件 2：双折射来源 =====================
+(function(){
+ var cv=gid('cv2'),x=cv.getContext('2d'),W=900,H=340;
+ var so=gid('s2o'),sd=gid('s2d'),sa=gid('s2a'),v2o=gid('v2o'),v2d=gid('v2d'),v2a=gid('v2a');
+ var r2g=gid('r2g'),r2a=gid('r2a'),n2=gid('n2');
+ gid('b2mt').onclick=function(){so.value=92;sd.value=85;sa.value=30;};
+ gid('b2col').onclick=function(){so.value=80;sd.value=95;sa.value=120;};
+ gid('b2lip').onclick=function(){so.value=55;sd.value=60;sa.value=75;};
+ gid('b2rnd').onclick=function(){so.value=8;sd.value=70;sa.value=90;};
+ function draw(){
+   x.clearRect(0,0,W,H);
+   var p=(+so.value)/100, dens=(+sd.value)/100, a0=+sa.value;
+   v2o.textContent=p.toFixed(2);v2d.textContent=dens.toFixed(2);v2a.textContent=a0+'°';
+   // 左侧：棒状分子场
+   var bx=40,by=40,bw=420,bh=260;
+   x.strokeStyle=HAIR;x.lineWidth=1;x.strokeRect(bx,by,bw,bh);
+   txt(x,'分子构建单元',bx,by-14,INK,13,'left');
+   var cols=Math.round(6+dens*8), rows=Math.round(4+dens*6);
+   var spread=(1-p)*90; // 散射角（度）
+   for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+     var idx=r*cols+c;
+     var cx=bx+ (c+0.5)*(bw/cols), cy=by+(r+0.5)*(bh/rows);
+     var ang=(a0 + (rnd(idx)-0.5)*2*spread)*D2R;
+     var L=Math.min(bw/cols,bh/rows)*0.38;
+     x.strokeStyle='rgba(60,224,166,0.85)';x.lineWidth=2;
+     x.beginPath();x.moveTo(cx-Math.cos(ang)*L,cy-Math.sin(ang)*L);x.lineTo(cx+Math.cos(ang)*L,cy+Math.sin(ang)*L);x.stroke();
+   }
+   // 计算有序度矢量（角度加倍后的均值）-> 延迟量 & 轴
+   var Sx=0,Sy=0,nn=rows*cols;
+   for(var i=0;i<nn;i++){var ang=(a0+(rnd(i)-0.5)*2*spread)*D2R;Sx+=Math.cos(2*ang);Sy+=Math.sin(2*ang);}
+   var orderMeas=Math.sqrt(Sx*Sx+Sy*Sy)/nn; // 0..1 排列有序度参数
+   var axis=0.5*Math.atan2(Sy,Sx)/D2R; if(axis<0)axis+=180;
+   var G=Math.min(180, orderMeas*dens*180);
+   // 右侧：读数
+   var rx=520, rcy=150;
+   txt(x,'测得的慢轴',rx+90,40,INK,13,'center');
+   x.strokeStyle=HAIR;x.lineWidth=1;x.beginPath();x.arc(rx+90,rcy,70,0,TAU);x.stroke();
+   arrow(x,0,rx+90,rcy,axis*D2R,64,GREEN,4);
+   // 延迟量条
+   txt(x,'延迟量 Γ',rx,250,MUT,12,'left');
+   x.fillStyle=HAIR;x.fillRect(rx,266,260,16);
+   x.fillStyle=CY;x.fillRect(rx,266,260*(G/180),16);
+   txt(x,(G).toFixed(0)+'°',rx+268,274,INK,12,'left');
+   r2g.textContent=G.toFixed(0)+'°';r2a.textContent=axis.toFixed(0)+'°';
+   n2.textContent = orderMeas<0.2 ? '无序：棒状分子相互抵消——即使密度很高，净延迟量也很小甚至没有。' : '有序且致密——棒状分子叠加出强烈、明确的慢轴。';
+ }
+ [so,sd,sa].forEach(function(s){s.addEventListener('input',draw);});
+ gid('b2mt').addEventListener('click',draw);gid('b2col').addEventListener('click',draw);gid('b2lip').addEventListener('click',draw);gid('b2rnd').addEventListener('click',draw);
+ draw();
+})();
+
+// ===================== 组件 3：延迟量 = Δn × 厚度 =====================
+(function(){
+ var cv=gid('cv3'),x=cv.getContext('2d'),W=900,H=300;
+ var sn=gid('s3n'),sd=gid('s3d'),v3n=gid('v3n'),v3d=gid('v3d');
+ var r3nm=gid('r3nm'),r3l=gid('r3l'),r3b=gid('r3b'),n3=gid('n3');
+ var LAM=550;
+ function draw(){
+   x.clearRect(0,0,W,H);
+   var dn=(+sn.value)/1000, d=(+sd.value)/10; // dn 0..0.05, d 0..40um
+   v3n.textContent=dn.toFixed(3);v3d.textContent=d.toFixed(1)+' µm';
+   var Rnm=dn*d*1000; var Rl=Rnm/LAM; var B=Math.sin(Math.PI*Rl)*Math.sin(Math.PI*Rl);
+   // 示意图：带厚度的平板，快波与慢波
+   var sx=60, sw=40+Math.min(300, d*7), sy=40, sh=150;
+   x.fillStyle='rgba(34,211,238,0.10)';x.strokeStyle=CY;x.lineWidth=2;
+   x.fillRect(sx,sy,sw,sh);x.strokeRect(sx,sy,sw,sh);
+   txt(x,'样品（此处厚度→宽度）',sx,sy-14,INK,13,'left');
+   txt(x,'Δn = '+dn.toFixed(3),sx+sw/2,sy+sh/2,MUT,13,'center');
+   // 两列波一起进入，出射时相差一个延迟量
+   var wy1=sy+sh+50, amp=14, k=0.13;
+   function wave(y,phase,col){x.strokeStyle=col;x.lineWidth=2;x.beginPath();
+     for(var px=0;px<=820;px++){var yy=y+amp*Math.sin((px)*k+phase);if(px===0)x.moveTo(40+px,yy);else x.lineTo(40+px,yy);}x.stroke();}
+   var lag=Rl*TAU; // 相位滞后，按波长比例缩放
+   wave(wy1,0,'rgba(244,114,182,0.9)'); // 快
+   wave(wy1+44,-lag,'rgba(251,191,36,0.95)'); // 慢，滞后
+   txt(x,'快波',40,wy1-26,MAG,12,'left');
+   txt(x,'慢波（滞后一个延迟量）',40,wy1+44+26,AM,12,'left');
+   // 延迟量刻度 0..1100 nm
+   var gx=560,gy=60,gw=300;
+   txt(x,'延迟量',gx,gy-16,INK,13,'left');
+   var grad=x.createLinearGradient(gx,0,gx+gw,0);grad.addColorStop(0,'#111');grad.addColorStop(1,'#eee');
+   x.fillStyle=grad;x.fillRect(gx,gy,gw,18);x.strokeStyle=HAIR;x.strokeRect(gx,gy,gw,18);
+   var mfrac=Math.min(1,Rnm/1100), mx=gx+gw*mfrac;
+   x.strokeStyle=AM;x.lineWidth=2;x.beginPath();x.moveTo(mx,gy-4);x.lineTo(mx,gy+22);x.stroke();
+   txt(x,'0',gx,gy+32,MUT,11,'center');txt(x,'550 nm (λ)',gx+gw*0.5,gy+32,MUT,11,'center');txt(x,'1100',gx+gw,gy+32,MUT,11,'center');
+   // 亮度色块
+   txt(x,'正交偏振亮度',gx,gy+70,MUT,12,'left');
+   x.fillStyle=gray(B);x.strokeStyle=HAIR;x.fillRect(gx,gy+80,90,60);x.strokeRect(gx,gy+80,90,60);
+   r3nm.textContent=Rnm.toFixed(0)+' nm';r3l.textContent=Rl.toFixed(2)+'λ';r3b.textContent=(B*100).toFixed(0)+'%';
+   n3.textContent = Rnm<5 ? '延迟量接近零——在正交偏振片之间样品看起来是空的。' : '相同的延迟量可能来自薄而强双折射的样品，也可能来自厚而弱双折射的样品。';
+ }
+ sn.addEventListener('input',draw);sd.addEventListener('input',draw);draw();
+})();
+
+// ===================== 组件 4：五帧 -> 两幅图 =====================
+(function(){
+ var cv=gid('cv4'),x=cv.getContext('2d'),W=900,H=380;
+ var b4go=gid('b4go'),b4comp=gid('b4comp'),n4=gid('n4');
+ // 4 个区域，每个 [G(度), phi(度)]
+ var regs=[[28,20],[72,80],[45,140],[60,50]];
+ var bias=[0,45,90,135]; // 四个摆动方向（度）
+ var CHI=0.5;
+ var fLabel=['1 · 消光','2 · 偏置 0°','3 · 偏置 45°','4 · 偏置 90°','5 · 偏置 135°'];
+ // 帧 1：液晶设为暗背景——亮 = 延迟量，对角度不敏感
+ function frameExt(Gdeg){var G=Gdeg*D2R;return Math.sin(G/2)*Math.sin(G/2);}
+ // 帧 2–5：补偿器在方向 a 处加偏置——慢轴与 a 对齐处最亮
+ function frameSwing(Gdeg,phiDeg,aDeg){var G=Gdeg*D2R,phi=phiDeg*D2R,a=aDeg*D2R;
+   var off=0.5*Math.sin(G/2)*Math.sin(G/2)+0.12;
+   var amp=0.42*Math.sin(G)*Math.sin(CHI);
+   return off+amp*Math.cos(2*(a-phi));}
+ function frameVal(k,Gdeg,phiDeg){return k===0?frameExt(Gdeg):frameSwing(Gdeg,phiDeg,bias[k-1]);}
+ var showMaps=false, playing=false, hi=-1, tmr=null;
+ b4comp.onclick=function(){showMaps=true;draw();};
+ b4go.onclick=function(){if(playing)return;playing=true;hi=0;showMaps=false;b4go.setAttribute('aria-pressed',true);
+   tmr=setInterval(function(){hi++;if(hi>=5){clearInterval(tmr);playing=false;hi=-1;showMaps=true;b4go.setAttribute('aria-pressed',false);}draw();},420);draw();};
+ function recon(){ // 合并四个摆动帧（2–5）
+   return regs.map(function(rg){
+     var I0=frameSwing(rg[0],rg[1],0),I45=frameSwing(rg[0],rg[1],45),
+         I90=frameSwing(rg[0],rg[1],90),I135=frameSwing(rg[0],rg[1],135);
+     var Sc=I0-I90, Ss=I45-I135;               // 2·amp·cos2φ , 2·amp·sin2φ
+     var az=0.5*Math.atan2(Ss,Sc)/D2R;if(az<0)az+=180;
+     var amp=0.5*Math.hypot(Sc,Ss);
+     var Gr=Math.asin(Math.min(1,amp/(0.42*Math.sin(CHI))))/D2R;
+     return [Gr,az];});}
+ function drawRegions(px,py,sz,valFn){ // 2x2
+   for(var i=0;i<4;i++){var rr=i>>1,cc=i&1;var rx=px+cc*(sz/2),ry=py+rr*(sz/2);
+     valFn(i,rx,ry,sz/2);}
+ }
+ function draw(){
+   x.clearRect(0,0,W,H);
+   // 顶行：5 帧原始图像
+   txt(x,'五帧原始图像——各对应一种液晶设置',30,24,INK,13,'left');
+   var fsz=120, fy=44, gap=20, fx0=30;
+   for(var k=0;k<5;k++){var fx=fx0+k*(fsz+gap);
+     drawRegions(fx,fy,fsz,function(i,rx,ry,s){x.fillStyle=gray(frameVal(k,regs[i][0],regs[i][1]));x.fillRect(rx,ry,s,s);});
+     x.strokeStyle=(hi===k)?AM:HAIR;x.lineWidth=(hi===k)?3:1;x.strokeRect(fx,fy,fsz,fsz);
+     txt(x,fLabel[k],fx+fsz/2,fy+fsz+14,(hi===k)?AM:(k===0?CY:MUT),11,'center');
+   }
+   txt(x,'帧 1：暗背景——越亮延迟量越大，但对角度不敏感。帧 2–5：每一帧使慢轴与该偏置方向对齐的结构变亮。',30,fy+fsz+30,MUT,11,'left');
+   // 底部：两幅图
+   var my=224;
+   if(showMaps){
+     var rc=recon();
+     // 延迟量图
+     txt(x,'延迟量图',60,my-10,CY,13,'left');
+     drawRegions(60,my,120,function(i,rx,ry,s){x.fillStyle=gray(rc[i][0]/180*0.95+0.05);x.fillRect(rx,ry,s,s);x.strokeStyle=HAIR;x.strokeRect(rx,ry,s,s);});
+     // 取向图
+     txt(x,'取向图（色调 = 慢轴）',230,my-10,MAG,13,'left');
+     drawRegions(230,my,120,function(i,rx,ry,s){x.fillStyle=azCol(rc[i][1],Math.min(1,0.35+rc[i][0]/180));x.fillRect(rx,ry,s,s);
+       arrow(x,0,rx+s/2,ry+s/2,rc[i][1]*D2R,s*0.32,'rgba(255,255,255,0.9)',2);x.strokeStyle=HAIR;x.strokeRect(rx,ry,s,s);});
+     // 图例色环
+     var lx=470,ly=my+60,lr=52;
+     for(var a=0;a<180;a+=3){x.strokeStyle=azCol(a,1);x.lineWidth=4;x.beginPath();
+       x.moveTo(lx+Math.cos(a*D2R)*30,ly+Math.sin(a*D2R)*30);x.lineTo(lx+Math.cos(a*D2R)*lr,ly+Math.sin(a*D2R)*lr);x.stroke();
+       x.beginPath();x.moveTo(lx-Math.cos(a*D2R)*30,ly-Math.sin(a*D2R)*30);x.lineTo(lx-Math.cos(a*D2R)*lr,ly-Math.sin(a*D2R)*lr);x.stroke();}
+     txt(x,'取向图例',lx,ly-lr-12,MUT,11,'center');
+     // 数值表
+     var tx=590,ty=my-6;
+     txt(x,'区域   延迟量（恢复）   慢轴',tx,ty,INK,12,'left');
+     for(var i=0;i<4;i++){txt(x,(i+1)+'        '+rc[i][0].toFixed(0)+'°           '+rc[i][1].toFixed(0)+'°',tx,ty+22+i*22,MUT,12,'left');}
+     n4.textContent='由五帧得到两幅定量图像——每个像素的延迟量与慢轴角度。';
+   } else {
+     txt(x,'点击“计算图像”合并五帧 →',60,my+40,MUT,13,'left');
+   }
+ }
+ draw();
+})();
+
+// ===================== 组件 5：取向色环 =====================
+(function(){
+ var cv=gid('cv5'),x=cv.getContext('2d'),W=900,H=360;
+ var sr=gid('s5r'),sg=gid('s5g'),v5r=gid('v5r'),v5g=gid('v5g');
+ function draw(){
+   x.clearRect(0,0,W,H);
+   var rot=+sr.value, val=(+sg.value)/100; v5r.textContent=rot+'°';v5g.textContent=val.toFixed(2);
+   // 一束不对称的螺旋纤维：每一段都有不同的局部取向
+   var cx=250,cy=185, rotR=rot*D2R;
+   txt(x,'一束弯曲纤维，按局部慢轴角度着色',cx,28,INK,13,'center');
+   x.lineCap='round'; var prev=null;
+   for(var th=0.35; th<=4.4*Math.PI; th+=0.10){
+     var r=12+7.0*th, ang=th+rotR;
+     var p=[cx+Math.cos(ang)*r, cy+Math.sin(ang)*r];
+     if(prev){
+       var az=((Math.atan2(p[1]-prev[1],p[0]-prev[0]))/D2R+180)%180;
+       x.strokeStyle=azCol(az,val);x.lineWidth=7;
+       x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(p[0],p[1]);x.stroke();
+     }
+     prev=p;
+   }
+   // 在外端加一个地标点，使旋转一目了然
+   x.fillStyle='#fff';x.beginPath();x.arc(prev[0],prev[1],5,0,TAU);x.fill();
+   x.lineCap='butt';
+   // 图例色环
+   var lx=665,ly=185,lr=105;
+   txt(x,'取向图例',lx,40,INK,13,'center');
+   for(var a2=0;a2<180;a2+=2){x.strokeStyle=azCol(a2,1);x.lineWidth=6;
+     x.beginPath();x.moveTo(lx+Math.cos(a2*D2R)*58,ly+Math.sin(a2*D2R)*58);x.lineTo(lx+Math.cos(a2*D2R)*lr,ly+Math.sin(a2*D2R)*lr);x.stroke();
+     x.beginPath();x.moveTo(lx-Math.cos(a2*D2R)*58,ly-Math.sin(a2*D2R)*58);x.lineTo(lx-Math.cos(a2*D2R)*lr,ly-Math.sin(a2*D2R)*lr);x.stroke();}
+   txt(x,'0°',lx+lr+16,ly,MUT,12,'left');txt(x,'90°',lx,ly-lr-12,MUT,12,'center');
+ }
+ sr.addEventListener('input',draw);sg.addEventListener('input',draw);draw();
+})();
+
+// ===================== 组件 6：正 vs 负 =====================
+(function(){
+ var cv=gid('cv6'),x=cv.getContext('2d'),W=900,H=320;
+ var bs=gid('b6sign'),n6=gid('n6');
+ var positive=true;
+ bs.onclick=function(){positive=!positive;bs.setAttribute('aria-pressed',!positive);
+   bs.textContent='符号：'+(positive?'正（慢轴 ∥ 结构）':'负（慢轴 ⊥ 结构）');draw();};
+ function draw(){
+   x.clearRect(0,0,W,H);
+   // 左侧：一根纤维（微管）。结构方向大致水平
+   var fcx=210,fcy=160;
+   txt(x,'纤维（如微管）',fcx,40,INK,14,'center');
+   x.strokeStyle='rgba(34,211,238,0.85)';x.lineWidth=18;x.lineCap='round';
+   x.beginPath();x.moveTo(fcx-130,fcy+40);x.lineTo(fcx+130,fcy-40);x.stroke();x.lineCap='butt';
+   var fdir=Math.atan2(-80,260); // 结构方向
+   var fslow=positive?fdir:fdir+Math.PI/2;
+   for(var t=-1;t<=1;t++){var px=fcx+Math.cos(fdir)*t*80, py=fcy+Math.sin(fdir)*t*80;
+     arrow(x,0,px,py,fslow,26,AM,4);}
+   txt(x,'测得的慢轴',fcx,fcy+90,AM,12,'center');
+   // 右侧：一个膜泡（脂质）。结构 = 径向酰基链
+   var mcx=660,mcy=160,R=95;
+   txt(x,'膜泡（脂质）',mcx,40,INK,14,'center');
+   x.strokeStyle='rgba(244,114,182,0.85)';x.lineWidth=16;
+   x.beginPath();x.arc(mcx,mcy,R,0,TAU);x.stroke();
+   for(var k=0;k<12;k++){var ang=k/12*TAU;var px2=mcx+Math.cos(ang)*R,py2=mcy+Math.sin(ang)*R;
+     var radial=ang; var slow=positive?radial:radial+Math.PI/2;
+     arrow(x,0,px2,py2,slow,16,AM,3.5);}
+   txt(x,'测得的慢轴',mcx,mcy+R+30,AM,12,'center');
+   n6.textContent = positive
+     ? '正：慢轴沿结构方向。微管读出其慢轴沿纤维方向，脂质链读出沿径向。'
+     : '负：慢轴垂直于结构方向。纤维现在横跨自身读出，而膜读出沿切向——与分子方向相差 90°。';
+ }
+ draw();
+})();
+})();
+</script>
+</body></html>

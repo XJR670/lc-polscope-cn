@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LC-PolScope 门户：交互式教程与综述</title>
+    <link rel="stylesheet" href="style.css?v=4">
+    <!-- MathJax（本地资源，避免外部 CDN 依赖），用于美观地渲染数学公式 -->
+    <script id="MathJax-script" async src="../vendor/mathjax/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" fill="none" stroke="white" stroke-width="2"/>
+                        <line x1="12" y1="3" x2="12" y2="21" stroke="white" stroke-width="2"/>
+                        <line x1="3" y1="12" x2="21" y2="12" stroke="white" stroke-width="2"/>
+                        <ellipse cx="12" cy="12" rx="6" ry="3" fill="none" stroke="white" stroke-width="1.5" transform="rotate(45 12 12)"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>LC-PolScope</h1>
+                    <p>交互式门户</p>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="tab-simulator">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="3" width="7" height="9" rx="1"/>
+                        <rect x="14" y="3" width="7" height="5" rx="1"/>
+                        <rect x="14" y="12" width="7" height="9" rx="1"/>
+                        <rect x="3" y="16" width="7" height="5" rx="1"/>
+                    </svg>
+                    物理模拟器
+                </button>
+                <button class="nav-item" data-tab="tab-slides">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    实验室幻灯片
+                </button>
+                <button class="nav-item" data-tab="tab-review">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    文献综述
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p class="sidebar-footer-text"><strong>LC-PolScope 教程</strong></p>
+                <p class="sidebar-footer-text">面向研究生层次的实验室演示与复习而设计。</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Panel -->
+        <main class="main-content">
+            
+            <!-- Tab 1: Simulator -->
+            <div class="tab-pane active" id="tab-simulator">
+                <div>
+                    <h2 class="section-title">LC-PolScope 物理模拟器</h2>
+                    <p class="section-desc">调节液晶变量和噪声水平，看延迟量与慢轴取向是怎么重建出来的。既能探索单像素计算，也能做全视场二维样品成像。</p>
+                </div>
+
+                <div class="grid-2col">
+                    <!-- Column 1: Controls -->
+                    <div class="card">
+                        <div class="card-title">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                            单像素偏振测量沙盒
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>样品延迟量 (\(R\)) <span class="value" id="val-ret">5 nm</span></label>
+                            <input type="range" id="slider-ret" min="0" max="100" step="0.5" value="5">
+                        </div>
+
+                        <div class="form-group">
+                            <label>样品方位角 (\(\phi\)) <span class="value" id="val-phi">30°</span></label>
+                            <input type="range" id="slider-phi" min="0" max="180" step="1" value="30">
+                        </div>
+
+                        <div class="form-group">
+                            <label>LCVR 摆动延迟量 (\(\chi\)) <span class="value" id="val-swing">10.8°</span></label>
+                            <input type="range" id="slider-swing" min="5" max="30" step="0.5" value="10.8">
+                        </div>
+
+                        <div class="form-group">
+                            <label>相机读出噪声 <span class="value" id="val-noise">0%</span></label>
+                            <input type="range" id="slider-noise" min="0" max="10" step="0.5" value="0">
+                        </div>
+                        
+                        <div style="margin-top: 1.5rem; display: flex; gap: 1.5rem; align-items: center; justify-content: space-around;">
+                            <div style="display:flex; flex-direction:column; align-items:center; gap:0.5rem;">
+                                <span style="font-size:1.05rem; font-weight:600; color:var(--text-secondary);">样品实际角度</span>
+                                <div class="alignment-needle-panel">
+                                    <div class="alignment-needle" id="needle-actual" style="transform: rotate(-30deg);"></div>
+                                    <div class="alignment-center-dot"></div>
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; align-items:center; gap:0.5rem;">
+                                <span style="font-size:1.05rem; font-weight:600; color:var(--cyan);">重建角度</span>
+                                <div class="alignment-needle-panel" style="border-color: var(--cyan);">
+                                    <div class="alignment-needle" id="needle-recon" style="transform: rotate(-30deg); background: linear-gradient(90deg, transparent 50%, var(--cyan) 50%);"></div>
+                                    <div class="alignment-center-dot" style="background-color: var(--cyan); box-shadow: 0 0 8px var(--cyan-glow);"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Live Calculations -->
+                    <div class="card">
+                        <div class="card-title">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5L4 3.5A2.5 2.5 0 0 1 6.5 1H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z"/></svg>
+                            Live 重建参数与数学公式
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <div style="background:#0b0f19; padding:0.75rem; border-radius:8px; border:1px solid var(--border-color);">
+                                <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">原始 4 帧（实验讲义）</div>
+                                <div style="font-size:1.1rem; font-weight:700; color:#fff; margin-top:0.25rem;" id="val-recon-ret-4">5.63 nm</div>
+                                <div style="font-size:0.85rem; color:var(--text-secondary);" id="val-recon-phi-4">163.5°</div>
+                            </div>
+                            <div style="background:#0b0f19; padding:0.75rem; border-radius:8px; border:1px solid var(--cyan-glow);">
+                                <div style="font-size:0.7rem; text-transform:uppercase; color:var(--cyan); font-weight:600;">对称 5 帧（Shribak 2003）</div>
+                                <div style="font-size:1.1rem; font-weight:700; color:var(--cyan); margin-top:0.25rem;" id="val-recon-ret-5">5.00 nm</div>
+                                <div style="font-size:0.85rem; color:var(--text-secondary);" id="val-recon-phi-5">30.0°</div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.75rem; font-family:var(--font-mono); font-size:0.8rem; color:var(--text-secondary); background: rgba(0,0,0,0.2); padding:0.4rem 0.8rem; border-radius:4px;">
+                            <span>I₁ = <strong id="val-i1" style="color:white;">-</strong> c</span>
+                            <span>I₂ = <strong id="val-i2" style="color:white;">-</strong> c</span>
+                            <span>I₃ = <strong id="val-i3" style="color:white;">-</strong> c</span>
+                            <span>I₄ = <strong id="val-i4" style="color:white;">-</strong> c</span>
+                            <span>I₅ = <strong id="val-i5" style="color:white;">-</strong> c</span>
+                        </div>
+
+                        <div class="math-block" id="single-pixel-math">
+                            计算中……
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2D Specimen Reconstruction Section -->
+                <div class="card" style="margin-top:1rem;">
+                    <div class="card-title">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                        全视场二维样品模拟与背景校正
+                    </div>
+                    
+                    <div class="grid-2col">
+                        <!-- Column 1: Configs -->
+                        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+                            <div class="form-group">
+                                <label>样品类型</label>
+                                <select id="select-specimen-type" class="form-control-select">
+                                    <option value="parallel_collagen">（推荐）平行胶原纤维（基质束）</option>
+                                    <option value="tumor_parallel">肿瘤边界：平行/切向纤维（TACS-2）</option>
+                                    <option value="tumor_perpendicular">肿瘤边界：垂直/放射状纤维（TACS-3）</option>
+                                    <option value="aster">中心体微管星体（放射状图样）</option>
+                                </select>
+                            </div>
+                            
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <button class="btn btn-toggle-active" id="btn-toggle-bg">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                                    镜片应变：开
+                                </button>
+                                <button class="btn btn-toggle-active" id="btn-toggle-correct">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                    背景校正：开
+                                </button>
+                            </div>
+
+                            <div class="form-group" style="display: none;">
+                                <label>视觉显示模式</label>
+                                <select id="select-display-mode" class="form-control-select">
+                                    <option value="retardance">（推荐）延迟量幅值（灰度图）</option>
+                                    <option value="azimuth">方位角取向图（HSL 颜色 + 取向指针）</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>重建算法</label>
+                                <select id="select-algorithm" class="form-control-select">
+                                    <option value="5-frame">（推荐）对称 5 帧算法</option>
+                                    <option value="4-frame">原始 4 帧算法</option>
+                                </select>
+                            </div>
+                            
+                            <div class="info-callout" style="margin: 0;">
+                                <div class="info-callout-title">用于演示的交互任务：</div>
+                                <div class="info-callout-text" style="font-size:0.85rem;">
+                                    1. 把 <strong>噪声</strong> 设为 8%，观察 5 帧算法如何比 4 帧算法保持更平坦的黑色背景。
+                                    <br>2. 切换 <strong>镜片应变</strong> 和 <strong>背景校正</strong>，观察仪器双折射（梯度）如何被成功消除。
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 2: Canvases -->
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:1rem;">
+                            <div style="display:flex; gap:1.5rem; justify-content:center; width:100%;">
+                                <div class="canvas-panel">
+                                    <div style="font-size:1.15rem; font-weight:600; color:var(--text-secondary); margin-bottom:0.4rem;">真实强度（Ground Truth）</div>
+                                    <div class="canvas-container">
+                                        <canvas id="canvas-specimen" width="300" height="300"></canvas>
+                                    </div>
+                                </div>
+                                <div class="canvas-panel">
+                                    <div style="font-size:1.15rem; font-weight:600; color:var(--text-secondary); margin-bottom:0.4rem;">重建的延迟量</div>
+                                    <div class="canvas-container">
+                                        <canvas id="canvas-recon-ret" width="300" height="300"></canvas>
+                                    </div>
+                                </div>
+                                <div class="canvas-panel">
+                                    <div style="font-size:1.15rem; font-weight:600; color:var(--cyan); margin-bottom:0.4rem;">重建的慢轴</div>
+                                    <div class="canvas-container" style="border-color: var(--cyan);">
+                                        <canvas id="canvas-recon" width="300" height="300"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Legend Row -->
+                            <div id="simulator-legend-row" style="margin-top: 0.5rem; display: flex; justify-content: center; align-items: flex-start; gap: 1.5rem; width: 100%;">
+                                <!-- Legend Panel 1: Ground Truth Explanation -->
+                                <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.35rem; width: 100%; max-width: 300px;">
+                                    <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">真实样品（Ground Truth）</span>
+                                    <p style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; margin-top: 0.25rem;">
+                                        展示样品延迟量的理想空间分布（灰度幅值，0 到 25+ nm）。
+                                    </p>
+                                </div>
+
+                                <!-- Legend Panel 2: Grayscale Retardance Legend -->
+                                <div id="legend-retardance" style="display: flex; flex-direction: column; align-items: center; gap: 0.35rem; width: 100%; max-width: 300px;">
+                                    <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">延迟量幅值 (nm)</span>
+                                    <div style="width: 100%; height: 12px; border-radius: 6px; border: 1px solid var(--border-color); background: linear-gradient(90deg, #000, #fff);"></div>
+                                    <div style="display: flex; justify-content: space-between; width: 100%; font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">
+                                        <span>0 nm</span>
+                                        <span>12.5 nm</span>
+                                        <span>25+ nm</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Legend Panel 3: Slow-Axis Orientation Legend -->
+                                <div id="legend-azimuth" style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem; width: 100%; max-width: 300px;">
+                                    <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">慢轴取向</span>
+                                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem; width: 100%; justify-content: center;">
+                                        <!-- Color Wheel Dial -->
+                                        <div class="legend-color-wheel" style="flex-shrink: 0;">
+                                            <div class="color-wheel-circle"></div>
+                                            <span class="wheel-label w-0">0°</span>
+                                            <span class="wheel-label w-45">45°</span>
+                                            <span class="wheel-label w-90">90°</span>
+                                            <span class="wheel-label w-135">135°</span>
+                                            <div class="wheel-center-dot"></div>
+                                        </div>
+                                        <!-- Color wheel text explanation -->
+                                        <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.3; text-align: left; max-width: 170px;">
+                                            色调代表慢轴方向。
+                                            <strong style="color:var(--text-secondary);">0°/180°</strong> 为水平，
+                                            <strong style="color:var(--cyan);">90°</strong> 为垂直。
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Raw frames stack captured by camera -->
+                            <div style="width:100%;">
+                                <div style="font-size:1.15rem; font-weight:600; color:var(--text-secondary); text-align:center; margin-bottom:0.5rem;">相机原始帧（I₁ - I₅ 序列）</div>
+                                <div class="raw-frames-grid">
+                                    <div class="raw-frame-card">
+                                        <div class="raw-frame-canvas-container">
+                                            <canvas id="canvas-i1"></canvas>
+                                        </div>
+                                        <div class="raw-frame-title">I₁ (Ext)</div>
+                                    </div>
+                                    <div class="raw-frame-card">
+                                        <div class="raw-frame-canvas-container">
+                                            <canvas id="canvas-i2"></canvas>
+                                        </div>
+                                        <div class="raw-frame-title">I₂ (+A)</div>
+                                    </div>
+                                    <div class="raw-frame-card">
+                                        <div class="raw-frame-canvas-container">
+                                            <canvas id="canvas-i3"></canvas>
+                                        </div>
+                                        <div class="raw-frame-title">I₃ (+B)</div>
+                                    </div>
+                                    <div class="raw-frame-card">
+                                        <div class="raw-frame-canvas-container">
+                                            <canvas id="canvas-i4"></canvas>
+                                        </div>
+                                        <div class="raw-frame-title">I₄ (-B)</div>
+                                    </div>
+                                    <div class="raw-frame-card">
+                                        <div class="raw-frame-canvas-container">
+                                            <canvas id="canvas-i5"></canvas>
+                                        </div>
+                                        <div class="raw-frame-title">I₅ (-A)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulator Tutorial & User Guide -->
+                <div class="card" style="margin-top: 1.25rem; background: linear-gradient(180deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%); border: 1px solid var(--border-color);">
+                    <div class="card-title">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="var(--cyan)" fill="none" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                        Interactive Simulator 快速入门与教程指南
+                    </div>
+                    
+                    <div class="tutorial-grid">
+                        <!-- Left Column: How to Use -->
+                        <div class="tutorial-left-col">
+                            <h4 style="margin: 0 0 0.5rem 0; color: var(--cyan); font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="background: var(--cyan); color: var(--bg-darker); border-radius: 50%; width: 1.3rem; height: 1.3rem; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold;">1</span>
+                                如何使用模拟器
+                            </h4>
+                            <ul style="margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem; color: var(--text-secondary);">
+                                <li><strong>调整单像素沙盒：</strong>移动 <em>样品延迟量</em> 和 <em>方位角</em> 滑块，模拟单个双折射分子或分子束。观察对应的五个相机原始计数（\(I_1\) 到 \(I_5\)），以及解调算法如何重建出原始参数。</li>
+                                <li><strong>对比重建数学：</strong>看 4 帧（线性近似）和 5 帧（精确三角）算法怎么处理原始强度。注意 4 帧算法在高延迟量下（\(R > 20\text{ nm}\)）的偏差。</li>
+                                <li><strong>选择二维样品：</strong>用 <em>样品类型</em> 下拉菜单加载不同的预置样品模板（基质束、肿瘤边界或微管星体）。</li>
+                                <li><strong>模拟真实伪影：</strong>打开 <em>镜片应变</em>，引入仪器双折射背景（应变引起的镜片双折射）。加一点 <em>相机读出噪声</em>，看典型 CMOS/CCD 传感器噪声下重建有多稳。</li>
+                                <li><strong>应用矢量背景校正：</strong>点击 <em>矢量校正</em> 运行背景校准。这会逐像素做矢量系数相减（\(A_{\text{corrected}} = A_{\text{raw}} - A_{\text{bg}}\)），把图像清干净，分离出样品的真实延迟量。</li>
+                            </ul>
+                        </div>
+
+                        <!-- Right Column: Simulation Purposes -->
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <h4 style="margin: 0 0 0.5rem 0; color: var(--primary); font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="background: var(--primary); color: white; border-radius: 50%; width: 1.3rem; height: 1.3rem; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold;">2</span>
+                                每种样品的用途与学习目标
+                            </h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.8rem; color: var(--text-secondary);">
+                                <div>
+                                    <strong style="color: white;">(1) 平行胶原纤维（基质束）</strong>
+                                    <p style="margin: 0.2rem 0 0 0; font-size: 0.82rem; color: var(--text-muted);">
+                                        模拟健康结缔组织中高度有序的平行胶原束。
+                                        <strong>用途：</strong>展示标准偏光显微镜受取向依赖性（消光角）困扰，而 LC-PolScope 测得的延迟量和方位角斜率（\(135^\circ\) 品红色）恒定均匀，与载物台旋转无关。
+                                    </p>
+                                </div>
+                                <div>
+                                    <strong style="color: white;">(2) 肿瘤边界：平行/切向纤维（TACS-2）</strong>
+                                    <p style="margin: 0.2rem 0 0 0; font-size: 0.82rem; color: var(--text-muted);">
+                                        模拟早期肿瘤包绕，此时基质胶原束沿切向环绕肿瘤核心。
+                                        <strong>用途：</strong>展示肿瘤相关胶原特征 2（TACS-2），说明胶原如何重塑，在非侵袭阶段对肿瘤细胞进行物理限制或隔离。
+                                    </p>
+                                </div>
+                                <div>
+                                    <strong style="color: white;">(3) 肿瘤边界：垂直/放射状纤维（TACS-3）</strong>
+                                    <p style="margin: 0.2rem 0 0 0; font-size: 0.82rem; color: var(--text-muted);">
+                                        模拟晚期肿瘤侵袭，此时胶原纤维垂直于肿瘤边界排列。
+                                        <strong>用途：</strong>展示 TACS-3，说明放射状“侵袭通道”的形成，它促进癌细胞的快速迁移、局部侵袭以及向周围基质的转移。
+                                    </p>
+                                </div>
+                                <div>
+                                    <strong style="color: white;">(4) 中心体微管星体（放射状图样）</strong>
+                                    <p style="margin: 0.2rem 0 0 0; font-size: 0.82rem; color: var(--text-muted);">
+                                        模拟有丝分裂纺锤体极或中心体星体，含 16 根放射状微管聚合物。
+                                        <strong>用途：</strong>模拟细胞分裂生物学。展示 LC-PolScope 极高的取向灵敏度，在单次快照中映射完整的 \(180^\circ\) 径向方位角范围。变细的纤维表明这套系统能分辨亚衍射极限的丝状结构。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Laboratory slides -->
+            <div class="tab-pane" id="tab-slides">
+                <div>
+                    <h2 class="section-title">实验室分步指南</h2>
+                    <p class="section-desc">一份交互式幻灯片指南，讲在湿实验环境里怎么用 LC-PolScope 做对准、校准和双折射数据采集。</p>
+                </div>
+
+                <div class="slide-deck">
+                    <div class="slide-content-area">
+                        <div class="slide-item active" id="slide-item">
+                            <div class="slide-header">
+                                <span class="slide-step-num">第 1 步（共 6 步）</span>
+                                <span id="slide-number-indicator" class="slide-number-indicator">幻灯片 1 / 6</span>
+                            </div>
+                            <h3 class="slide-title">幻灯片标题</h3>
+                            <div class="slide-body">幻灯片正文</div>
+                            <div class="slide-illustration">幻灯片插图</div>
+                        </div>
+                    </div>
+                    
+                    <div class="slide-controls">
+                        <button class="btn btn-secondary" id="btn-prev-slide">&larr; 上一张</button>
+                        <div class="slide-progress-container">
+                            <div class="slide-progress-bar" id="slide-progress-bar"></div>
+                        </div>
+                        <button class="btn btn-primary" id="btn-next-slide">下一张 &rarr;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Literature Review -->
+            <div class="tab-pane" id="tab-review">
+                <article class="lit-review">
+                    <header class="lit-header">
+                        <h2 class="lit-title">LC-PolScope 定量偏振显微术：原理、胶原病理学与现代变体</h2>
+                        <div class="lit-subtitle">面向生物医学与光学物理学家的综合综述</div>
+                        <div class="lit-authors">Antigravity 综述系列 &bull; 2026 年 6 月发表</div>
+                    </header>
+
+                    <section class="lit-section">
+                        <h3>1. 引言与物理原理</h3>
+                        <p>
+                            传统偏振光显微镜一直用来识别生物和地质样品中的光学各向异性（双折射）。但标准偏光显微镜有个绕不开的局限：<strong>取向依赖性</strong>。一根双折射纤维与正交偏振片成 \(45^\circ\) 角时最亮，一旦与偏振片或检偏器的轴平行，就彻底看不见了（消光）。要完整测绘一个样品，过去只能靠机械旋转样品台——过程慢、容易中心漂移，也没法用于活细胞成像。
+                        </p>
+                        <p>
+                            <strong>LC-PolScope</strong>（液晶偏振显微镜）由 <a class="citation" href="#ref-oldenbourg1995">Oldenbourg 和 Mei（1995）</a> 提出。它把电光<strong>通用补偿器</strong>放进照明光路，把<strong>圆检偏器</strong>放进探测光路，就此解决了这个局限。补偿器由一个线偏振片和其后的两个液晶可变延迟器（LCVR）组成：LC-A（慢轴在 \(0^\circ\)）、LC-B（慢轴在 \(45^\circ\)）。动态改变加在这两个 LCVR 上的电压，系统就能在不做任何机械运动的情况下调制照亮样品的偏振态。
+                        </p>
+                        <div class="info-callout">
+                            <div class="info-callout-title">圆检偏器的消光诀窍</div>
+                            <div class="info-callout-text">
+                                LC-PolScope 在检偏器位置放一个圆偏振器（四分之一波片 + 线偏振片）。LCVR 校准到设置 1 时，发射的是左旋圆偏振光。圆检偏器只透过右旋圆偏振光，所以延迟量为零的样品会完全变暗（消光）。放进双折射样品后，它会把一部分左旋圆偏振光转成右旋圆偏振光，后者穿过检偏器到达相机。
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="lit-section">
+                        <h3>2. 数学解调与动态范围</h3>
+                        <p>
+                            LC-PolScope 软件要在预定的 LCVR 设置下采集多帧原始图像，才能定量算出每个像素的延迟量（\(R\)，单位 nm）和慢轴取向（\(\phi\)）。标准校准会在消光设置附近引入一个延迟摆动（\(\chi\)，通常为 \(0.03\lambda \approx 16.4\) nm）。
+                        </p>
+                        <p>
+                            最初的 <strong>4 帧算法</strong> 使用消光帧（\(I_1\)）和三帧椭圆偏振帧（\(I_2, I_3, I_4\)），其中摆动延迟量被加到 LCVR 上或从 LCVR 中减去 <a class="citation" href="#ref-shribak2003">（Shribak & Oldenbourg, 2003）</a>。延迟量按下式计算：
+                            \[R = \frac{\lambda}{2\pi} \arctan\left(\sqrt{A^2 + B^2}\right)\]
+                            其中 \(A\) 和 \(B\) 是中间系数。虽然 4 帧算法灵敏度很高，但它依赖一阶近似，假设样品延迟量远小于摆动延迟量（\(R \ll \chi\)）。对于较大的延迟量（如可超过 30 nm 的厚胶原束），4 帧算法会引入显著的低估和角度畸变。
+                        </p>
+                        <p>
+                            为了扩大动态范围、消除系统误差，<a class="citation" href="#ref-shribak2003">Shribak 和 Oldenbourg（2003）</a> 增加了一个代表 LC-A 负摆动的第五帧（\(I_5\)），据此提出了 <strong>5 帧算法</strong>。这种对称方案按下式计算系数：
+                            \[A = \frac{I_2 - I_5}{I_2 + I_5 - 2I_1} \tan\left(\frac{\chi}{2}\right)\]
+                            \[B = \frac{I_3 - I_4}{I_3 + I_4 - 2I_1} \tan\left(\frac{\chi}{2}\right)\]
+                            数学上，对称差分消去了分母中的 \(\cos\delta\) 项。于是 5 帧算法在高达半个波长（\(\lambda/2\)）的延迟量范围内都是<strong>数学精确</strong>的，在很宽的范围内保持均匀灵敏度和高精度。
+                        </p>
+                    </section>
+
+                    <section class="lit-section">
+                        <h3>3. 在胶原成像与组织病理学中的应用</h3>
+                        <p>
+                            胶原是细胞外基质（ECM）中最丰富的结构蛋白。它高度有序的三螺旋结构使胶原纤维表现出强烈的<strong>本征线性双折射</strong>（视厚度而定，延迟量 5–50 nm）。在上皮性癌症（如乳腺癌、胰腺导管腺癌 PDAC）中，基质会发生大规模重塑（促结缔组织增生），典型表现是胶原纤维致密沉积 <a class="citation" href="#ref-keikhosravi2017">（Keikhosravi et al., 2017）</a>。
+                        </p>
+                        <p>
+                            生物医学研究已表明，胶原纤维的组织方式是癌症进展的关键预后指标：
+                        </p>
+                        <ul>
+                            <li><strong>肿瘤侵袭通道：</strong>在健康基质中，胶原纤维形成杂乱卷曲的网状结构。在侵袭性肿瘤中，基质胶原束变得又直又厚，并垂直于肿瘤边界排列，成为癌细胞快速迁移、血行转移的物理“通道”。这一现象被称为肿瘤相关胶原特征（TACS）。</li>
+                            <li><strong>定量预后指标：</strong>LC-PolScope 让病理学家能定量测量胶原厚度（以延迟量幅值表示）和排列一致性（排列系数，由局部纤维取向的圆方差确定）。胶原基质越对齐，患者生存率往往越低。</li>
+                            <li><strong>临床整合：</strong>虽然二次谐波（SHG）多光子显微术是胶原成像的金标准，但它极其昂贵、速度慢，还要求专门的光学平台。LC-PolScope 用廉价的液晶滤光片就能加装到标准的临床病理显微镜上，从未标记的玻片或标准 H&E 染色的病理玻片上给出定量胶原图，这让它成为高通量、临床上可行的诊断工具。</li>
+                        </ul>
+                    </section>
+
+                    <section class="lit-section">
+                        <h3>4. LC-PolScope 与现代计算变体的比较</h3>
+                        <p>
+                            近年来出现了若干计算偏振显微术变体，把原始 LC-PolScope 的原理延伸到相位、三维空间或高时间分辨率。下表比较了这些技术。
+                        </p>
+                        
+                        <div class="lit-table-wrapper">
+                            <table class="academic-table">
+                                <thead>
+                                    <tr>
+                                        <th>技术 / 变体</th>
+                                        <th>物理机制</th>
+                                        <th>主要优点与优势</th>
+                                        <th>局限 / 权衡</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>标准 LC-PolScope</strong><br><a class="citation" href="#ref-oldenbourg1995">Oldenbourg (1995)</a></td>
+                                        <td>主动 LCVR 切换（4 或 5 帧）+ 圆检偏器。</td>
+                                        <td>延迟量灵敏度高（约 0.05 nm 本底噪声）；重建数学精确；成本低。</td>
+                                        <td>时间分辨率慢（需要 4-5 张顺序图像）；仅限于延迟量的二维投影。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>QLIPP</strong>（相位与偏振）<br><a class="citation" href="#ref-guo2020">Guo et al. (2020)</a></td>
+                                        <td>调制照明 + 非对称相位恢复 + 深度学习。</td>
+                                        <td>从少数几帧重建相位（细胞密度/折射率）和双折射（分子有序度）；由开源 <em>recOrder</em> 提供支持。</td>
+                                        <td>需要复杂的相位恢复算法和 GPU 加速；易受深度学习伪影影响。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>PLFM</strong>（偏振光场）<br><a class="citation" href="#ref-tran2022">Tran & Oldenbourg (2022)</a></td>
+                                        <td>微透镜阵列 + 偏振通用补偿器 + 三维波动光学反卷积。</td>
+                                        <td>在单次或少数几次拍摄中重建细胞器（如纺锤体）的三维体积延迟量和三维取向矢量。</td>
+                                        <td>横向空间分辨率显著下降；三维反卷积计算量极大。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>单次偏振测量</strong><br>像素化传感器系统</td>
+                                        <td>直接刻蚀在相机传感器上的微偏振片阵列（0°、45°、90°、135°）。</td>
+                                        <td>单帧即时偏振捕获；非常适合活细胞中的快速动态过程。</td>
+                                        <td>空间分辨率降低（超像素使分辨率除以 4）；由于固定偏振滤光片，延迟量灵敏度较低。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="lit-section">
+                        <h3>5. 主要参考文献</h3>
+                        <div class="references-list">
+                            <div class="reference-item" id="ref-guo2020">
+                                Guo, S.-M., Yeh, L.-H., Folkesson, J., Ivanov, I. E., Krishnan, A. P., Keefe, M. G., Hashemi, E., Shin, D., Chhun, B. B., Cho, N. H., Leonetti, M. D., Han, M. H., Nowakowski, T. J., & Mehta, S. B. (2020). <strong>Revealing architectural order with quantitative label-free imaging and deep learning.</strong> <em>eLife</em>, 9. <a href="https://doi.org/10.7554/eLife.55502" target="_blank">https://doi.org/10.7554/eLife.55502</a>
+                            </div>
+                            <div class="reference-item" id="ref-keikhosravi2017">
+                                Keikhosravi, A., Liu, Y., Drifka, C., Woo, K. M., Verma, A., Oldenbourg, R., & Eliceiri, K. W. (2017). <strong>Quantification of collagen organization in histopathology samples using liquid crystal based polarization microscopy.</strong> <em>Biomedical Optics Express</em>, 8(9), 4243–4256. <a href="https://doi.org/10.1364/BOE.8.004243" target="_blank">https://doi.org/10.1364/BOE.8.004243</a>
+                            </div>
+                            <div class="reference-item" id="ref-oldenbourg1995">
+                                Oldenbourg, R., & Mei, G. (1995). <strong>New polarized light microscope with precision universal compensator.</strong> <em>Journal of Microscopy</em>, 180(Pt 2), 140–147. <a href="https://doi.org/10.1111/j.1365-2818.1995.tb03669.x" target="_blank">https://doi.org/10.1111/j.1365-2818.1995.tb03669.x</a>
+                            </div>
+                            <div class="reference-item" id="ref-shribak2003">
+                                Shribak, M., & Oldenbourg, R. (2003). <strong>Techniques for fast and sensitive measurements of two-dimensional birefringence distributions.</strong> <em>Applied Optics</em>, 42(16), 3009–3017. <a href="https://doi.org/10.1364/ao.42.003009" target="_blank">https://doi.org/10.1364/ao.42.003009</a>
+                            </div>
+                            <div class="reference-item" id="ref-tran2022">
+                                Tran, M. T., & Oldenbourg, R. (2022). <strong>Point spread function of the polarized light field microscope.</strong> <em>Journal of the Optical Society of America A</em>, 39(6), 1095–1103. <a href="https://doi.org/10.1364/JOSAA.458034" target="_blank">https://doi.org/10.1364/JOSAA.458034</a>
+                            </div>
+                        </div>
+                    </section>
+                </article>
+            </div>
+
+<!--lcnav--><div role="navigation" aria-label="LC-PolScope 指南" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:28px 0 10px;padding:12px 14px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(15,23,42,.55);font-size:13.5px;line-height:1.9;color:#cbd5e1;"><b style="color:#fff;white-space:nowrap;">LC-PolScope 指南</b><a href="../LCPolScope_Birefringence.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">1. 偏振态</a><a href="../LCPolScope_Concepts.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">2. 概念交互</a><a href="../LCPolScope_Simulator.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">3. 我们仪器的模拟器</a><a href="../LCPolScope_Settings.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">4. 设置、校准与背景</a><a href="../LCPolScope_Image_Workflow.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">5. 成像与识别错误</a><a href="../LCPolScope_QPSC_Walkthrough.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">6. 操作员手册（QPSC）</a><a href="../LCPolScope_QPSC_Troubleshooting.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">7. 见此现象，查此原因</a><span aria-current="page" style="white-space:nowrap;color:#fff;font-weight:600;">8. 物理模拟器与实验指南</span></div><!--/lcnav-->
+        </main>
+    </div>
+    
+    <script src="app.js?v=13"></script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC-PolScope 与 QPSC：见此现象，查此原因</title>
+<style>
+:root{--bg:#0B1020;--panel:#151B30;--panel2:#101A30;--ink:#FFFFFF;--mut:#9AA6C4;--cy:#22D3EE;--mag:#F472B6;--am:#FBBF24;--green:#3CE0A6;--hair:#27304F;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55;}
+.wrap{max-width:920px;margin:0 auto;padding:30px 16px 70px;}
+.eyebrow{color:var(--cy);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin:0 0 6px;}
+h1{font-size:26px;margin:0 0 6px;font-weight:800;}
+h2{font-size:20px;margin:0 0 8px;font-weight:800;}
+h3{font-size:15.5px;margin:18px 0 6px;font-weight:700;color:var(--cy);}
+p{margin:0 0 10px;color:#dfe5f3;font-size:14.5px;}
+.intro{color:var(--mut);font-size:14.5px;}
+.intro b{color:var(--ink);}
+.card{background:var(--panel);border:1px solid var(--hair);border-radius:16px;padding:20px;margin:22px 0;scroll-margin-top:12px;}
+a{color:var(--am);text-decoration:none;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 8px;font-size:13px;margin:12px 0 0;}
+.toc a{background:var(--panel2);border:1px solid var(--hair);border-radius:9px;padding:5px 10px;color:var(--ink);}
+.toc a:hover{border-color:var(--cy);}
+ol.do{margin:6px 0 12px;padding-left:0;list-style:none;counter-reset:s;}
+ol.do>li{counter-increment:s;position:relative;padding:7px 10px 7px 40px;margin:6px 0;background:var(--panel2);border:1px solid var(--hair);border-radius:10px;font-size:14.5px;color:#dfe5f3;}
+ol.do>li::before{content:counter(s);position:absolute;left:10px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--hair);color:var(--ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+ol.do>li b{color:var(--ink);}
+.ui{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:#0c1322;border:1px solid var(--hair);border-radius:5px;padding:0 5px;color:#e8edf8;white-space:nowrap;}
+.path{white-space:normal;}
+.note{border-left:3px solid var(--am);padding:8px 12px;background:#1a1a22;border-radius:0 10px 10px 0;color:var(--mut);font-size:13.5px;margin:12px 0;}
+.note b{color:var(--ink);}
+.warn{border-left-color:var(--mag);}
+figure.photo{margin:12px 0;} figure.photo img{display:block;width:100%;border-radius:10px;} figure.photo.tall img{max-width:600px;margin:0 auto;} .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:12px 0;} @media (max-width:640px){.pair{grid-template-columns:1fr;}} .pair figure.photo{margin:0;} figure.photo figcaption{font-size:13px;color:var(--mut);margin-top:6px;}
+ol.key{columns:2;column-gap:24px;margin:8px 0 0;padding-left:22px;font-size:13.5px;color:#dfe5f3;} ol.key li{margin:2px 0;break-inside:avoid;} @media (max-width:640px){ol.key{columns:1;}}
+.slot{border:2px dashed #3b4670;border-radius:12px;padding:22px 16px;margin:12px 0;text-align:center;color:var(--mut);font-size:13.5px;background:#0e1527;}
+.slot b{display:block;color:var(--cy);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;}
+.confirm{border:1px solid var(--am);border-radius:10px;padding:8px 12px;margin:10px 0;background:#231d0c;color:#f3e5b8;font-size:13.5px;}
+.confirm b{color:var(--am);}
+.tablewrap{overflow-x:auto;margin:8px 0 12px;}
+table{border-collapse:collapse;width:100%;font-size:13.5px;}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--hair);}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;}
+td{color:#dfe5f3;} td b{color:var(--ink);}
+.lv{font-weight:700;font-size:12px;} .lv.ok{color:var(--green);} .lv.ch{color:var(--am);} .lv.fx{color:var(--mag);}
+details{margin:10px 0;background:var(--panel2);border:1px solid var(--hair);border-radius:10px;padding:8px 12px;font-size:14px;color:#dfe5f3;}
+summary{cursor:pointer;font-weight:600;color:var(--ink);}
+footer{color:var(--mut);font-size:12.5px;margin-top:26px;border-top:1px solid var(--hair);padding-top:16px;}
+</style></head>
+
+<body><div class="wrap">
+<div class="eyebrow">LC-PolScope &middot; 见此现象，查此原因</div>
+<h1>LC-PolScope 与 QPSC：见此现象，查此原因</h1>
+<p class="intro">每一节对应<a href="LCPolScope_QPSC_Walkthrough.html">操作手册</a>中的一个步骤。在左栏找到你看到的现象，然后照右栏去做。以 <span class="ui">这种样式</span> 显示的标签与软件一致。</p>
+<div class="toc">
+<a href="#start">启动</a><a href="#live">实时图像</a><a href="#calibration">校准</a><a href="#camera">相机设置</a><a href="#exposure">曝光</a><a href="#background">背景</a><a href="#ready">可以采集了吗？</a><a href="#run">采集过程中</a><a href="#images">图像问题</a>
+</div>
+
+<section class="card" id="start">
+<h2>启动与连接</h2>
+<div class="tablewrap"><table>
+<tr><th>如果你看到</th><th>检查</th></tr>
+<tr><td>服务器窗口：<span class="ui path">无法连接到 Micro-Manager。</span></td><td>必须先打开 Micro-Manager，再启动服务器。关闭服务器窗口，打开 Micro-Manager，然后重新启动服务器。</td></tr>
+<tr><td>服务器窗口：<span class="ui path">端口 5000 上已有一个服务器实例在运行！</span></td><td>已经有一个服务器窗口打开了，用那个即可。</td></tr>
+<tr><td><span class="ui">连接错误</span>：<span class="ui path">无法连接到显微镜服务器。</span></td><td>服务器窗口已关闭或仍在启动中。等待 <span class="ui">已就绪，等待连接……</span>，然后再次点击 <span class="ui">立即连接</span>。</td></tr>
+<tr><td><span class="ui path">物镜像素尺寸不匹配——工作流已取消</span></td><td>Micro-Manager 中所选物镜与 QPSC 中的不同，或 Micro-Manager 加载了另一台相机的配置。参见<a href="#config">相机配置文件</a>。</td></tr>
+<tr><td><span class="ui path">相机 ROI 不匹配——工作流已取消</span></td><td>相机图像在 Micro-Manager 中被裁剪了。在那里清除 ROI。</td></tr>
+<tr><td>液晶表现异常，或设置无法保持</td><td>如果 OpenPolScope 或 recOrder 有任一个开着，就把它关掉。同一时间只能有一个程序控制液晶。</td></tr>
+</table></div>
+<details id="config"><summary>相机配置文件：Hamamatsu 或 Oryx</summary>
+<p>每台相机都有自己的 Micro-Manager 配置和各自的 QPSC 配置文件，两者必须描述同一台相机。在 QuPath 中打开 <span class="ui path">编辑 &gt; 首选项</span>，类别 <span class="ui">QuPath SCope</span>，检查 <span class="ui">显微镜配置文件</span>：Hamamatsu 用 <span class="ui">config_LCPolScope_Hamamatsu.yml</span>，Oryx 用 <span class="ui">config_LCPolScope.yml</span>。修改后，在 <span class="ui">切换显微镜</span> 对话框中点击 <span class="ui">立即切换</span>。用其中一个文件做的校准不会作用于另一个。右侧的 Oryx 相机需要与 Hamamatsu 不同的 <span class="ui">PORT</span>（端口）位置。Oryx 没有电源开关：只要其电缆插着就是开机的。它目前因帧的问题未投入使用，所以请使用 Hamamatsu。</p>
+</details>
+</section>
+
+<section class="card" id="live">
+<h2>实时图像</h2>
+<div class="tablewrap"><table>
+<tr><th>如果你看到</th><th>检查</th></tr>
+<tr><td><span class="ui path">移动已禁用——实时视图关闭</span></td><td>点击 <span class="ui">实时：关</span>，使其显示为 <span class="ui">实时：开</span>。</td></tr>
+<tr><td>空玻片几乎全黑，只有部分结构可见</td><td>这是正常现象，当液晶处于消光设置（五种状态中最暗的一种）时就是这样，例如刚做完校准之后。</td></tr>
+<tr><td>完全没有光</td><td>两个灯的开关都要开：灯电源以及显微镜底座左侧的 <span class="ui">LAMP</span>（灯）开关。<span class="ui">PORT</span>（端口）旋钮要拨到 4。若三者都正常，就请教工作人员。</td></tr>
+<tr><td>测试靶上的数字看起来是镜像反的</td><td>正常现象。相机是从玻片下方观察的。</td></tr>
+<tr><td>Stage Map 中出现 <span class="ui path">实时视图中的移动沿 [Y] 与实时视图控制相反</span></td><td>这台载物台本来就是这样。这是一条常驻提示，不是错误。</td></tr>
+</table></div>
+
+</section>
+
+<section class="card" id="calibration">
+<h2>校准</h2>
+<div class="tablewrap"><table>
+<tr><th>结果标题中的评级与消光比</th><th>该怎么做</th></tr>
+<tr><td><span class="lv ok">好</span>（100 或以上）</td><td>应用它。这台显微镜通常能达到约 270。</td></tr>
+<tr><td><span class="lv ch">可接受</span>（80 到 100）</td><td>移到更干净的玻片区域重新校准。</td></tr>
+<tr><td><span class="lv fx">差</span>（低于 80）</td><td>移到更干净的区域，确认视野中没有异物，然后重新校准。</td></tr>
+<tr><td><span class="lv fx">不可靠</span></td><td>阅读 <span class="ui">摘要</span> 标签页中的警告，修复其指出的问题，然后重新校准。不要应用它。</td></tr>
+</table></div>
+<div class="tablewrap"><table>
+<tr><th>错误消息</th><th>检查</th></tr>
+<tr><td><span class="ui path">相机不处于校准可测量的状态</span></td><td>自动增益或自动曝光开着。参见<a href="#camera">相机设置</a>。</td></tr>
+<tr><td><span class="ui path">视野太暗，无法校准</span></td><td>检查灯和 <span class="ui">PORT</span> 旋钮（见<a href="#live">实时图像</a>），然后是曝光。</td></tr>
+<tr><td>警告某个状态在采集曝光下<span class="ui">会溢出</span></td><td>对这个样品来说曝光太长了。参见<a href="#exposure">曝光</a>。</td></tr>
+</table></div>
+<details><summary>校准对话框各字段的作用</summary>
+<div class="tablewrap"><table>
+<tr><th>字段</th><th>通常设置</th></tr>
+<tr><td><span class="ui">输出文件夹：</span></td><td>默认值。</td></tr>
+<tr><td><span class="ui">搜索：</span></td><td><span class="ui">single_pass</span>。另一个选项大约耗时三倍。</td></tr>
+<tr><td><span class="ui">曝光（ms）：</span></td><td>你将用于采集的曝光。参见<a href="#exposure">曝光</a>。</td></tr>
+<tr><td><span class="ui">黑电平：</span></td><td>预填的值。不要清空它。</td></tr>
+<tr><td><span class="ui">测量区域：</span></td><td><span class="ui">100</span>，或调低以把边缘灰尘排除在外。</td></tr>
+</table></div>
+<p>摆动、波长和方案仅供查看，应分别显示 0.05 个波长、549 nm 和 5-State。点击 <span class="ui">应用到采集</span> 后，如果出现黑电平复选框就勾选它。</p>
+</details>
+</section>
+
+<section class="card" id="camera">
+<h2>相机设置</h2>
+<p>延迟量来自帧与帧之间的亮度比值，所以相机绝不能自我调节。<span class="ui">LC-PolScope 设置</span> 中的 <span class="ui">可以采集了吗？</span> 框在相机出问题时，会为相机显示一行 <span class="lv fx">修复</span>。</p>
+<ol class="do">
+<li><b>在 Micro-Manager 中打开 <span class="ui path">设备 &gt; 设备属性浏览器……</span>，然后把增益自动和曝光自动设为关闭，关闭 gamma，并选择 12 位或 16 位像素格式。</b></li>
+<li><b>在 <span class="ui">LC-PolScope 设置</span> 中点击 <span class="ui">重新检查</span>。</b> 相机那一行不应再以 <span class="lv fx">修复</span> 开头。</li>
+</ol>
+<p>重启 Micro-Manager 可能会恢复相机默认值，所以重启后要再检查一次。</p>
+</section>
+
+<section class="card" id="exposure">
+<h2>曝光</h2>
+<p>亮结构可能使相机在五帧中的某些帧超出上限。这会压低测得的延迟量并使角度发生偏折，且没有任何错误提示。对于组织切片，保存的曝光是合适的。对于测试靶，或任何在延迟量图像中偏亮的结构（约 10 nm 以上），应使用更短的曝光。</p>
+<div class="tablewrap"><table>
+<tr><th>样品</th><th>曝光</th><th>约在此值以上饱和</th></tr>
+<tr><td>组织切片、微弱胶原</td><td>约 140 ms（已保存的设置）</td><td>10 nm</td></tr>
+<tr><td>测试靶、亮结构</td><td>50 ms</td><td>40 nm</td></tr>
+</table></div>
+<ol class="do">
+<li><b>在校准对话框的 <span class="ui">曝光（ms）：</span> 中输入曝光，并在应用校准时在 <span class="ui">曝光，所有状态（ms）：</span> 中再次输入。</b> 这样背景和采集都会使用它。</li>
+</ol>
+<p>要查看每个曝光下饱和从何处开始，请移动<a href="LCPolScope_Image_Workflow.html#exposure">选择曝光</a>中的滑块。</p>
+<details><summary>测量你的样品是否饱和</summary>
+<ol class="do">
+<li><b>在实时查看器中打开 <span class="ui">相机</span> 标签页，移到你将测量的最亮结构。</b></li>
+<li><b>在 <span class="ui">曝光，所有状态（ms）：</span> 中输入曝光并点击 <span class="ui">测量所有状态</span>。</b> 出现标记为 <span class="ui">已溢出</span> 的红色行，表示曝光过长。</li>
+<li><b>要保留新曝光，点击 <span class="ui">保存到配置文件</span>，然后点击 <span class="ui">保存</span>。</b> 它适用于每个物镜。之后要重新采集背景。</li>
+</ol>
+</details>
+</section>
+
+<section class="card" id="background">
+<h2>背景</h2>
+<div class="tablewrap"><table>
+<tr><th>如果你看到</th><th>检查</th></tr>
+<tr><td><span class="ui path">需要背景配置文件</span></td><td>在 <span class="ui">背景配置文件：</span> 中选择与你玻片类型匹配的配置文件，或新建一个（见下）。</td></tr>
+<tr><td><span class="lv ch">检查</span> <span class="ui path">背景的摆动状态相差……</span></td><td>背景可能是在组织上采集的。移到空玻片处重新采集。</td></tr>
+<tr><td>每个拼块中都出现样品的浅色负像</td><td>原因相同：在空玻片、离焦状态下重新采集。</td></tr>
+<tr><td>每个拼块同一位置都有暗点</td><td>采集背景时灰尘在焦内。离焦 10 到 20 &micro;m 后重新采集。</td></tr>
+</table></div>
+<details><summary>创建背景配置文件</summary>
+<p>背景配置文件描述载物台上的装置：夹持器、玻片类型和封片剂。为每一种玻片创建一个。</p>
+<ol class="do">
+<li><b>打开 <span class="ui path">扩展 &gt; QuPath SCope &gt; 工具 &gt; 图像质量 &gt; 背景配置文件……</span> 并点击 <span class="ui">新建……</span></b></li>
+<li><b>检查建议值，输入 <span class="ui">名称：</span>，并在 <span class="ui">属性：</span> 下的 <span class="ui">介质：</span> 后添加封片剂。</b></li>
+<li><b>保持 <span class="ui">将其设为当前背景配置文件</span> 勾选，确认，然后点击 <span class="ui">关闭</span>。</b></li>
+</ol>
+<p>每个物镜在配置文件中都需要各自的背景。</p>
+</details>
+</section>
+
+<section class="card" id="ready">
+<h2>“可以采集了吗？”框中的各行</h2>
+<p>该框位于 <span class="ui">LC-PolScope 设置</span> 和采集对话框中：在限定区域采集中位于 <span class="ui">模态专属选项</span> 下，在从已有图像采集中位于 <span class="ui">模态选项</span> 下。它从不阻止采集运行，所以请在点击 <span class="ui">开始采集</span> 之前阅读它。</p>
+<div class="tablewrap"><table>
+<tr><th>行</th><th>含义与处理方法</th></tr>
+<tr><td><span class="lv fx">修复</span> <span class="ui path">背景来自另一次校准，将被拒绝</span></td><td>本次采集将没有背景校正。重新采集背景。</td></tr>
+<tr><td><span class="lv fx">修复</span> <span class="ui path">显微镜服务器正在运行……但 QPSC 设置为……</span></td><td>服务器与 QuPath 使用了不同的配置文件。断开后重连，或参见<a href="#config">相机配置文件</a>。</td></tr>
+<tr><td><span class="lv fx">修复</span> 关于相机的行</td><td>参见<a href="#camera">相机设置</a>。</td></tr>
+<tr><td><span class="lv ch">检查</span> <span class="ui path">尚未采集背景；其图像将不做背景校正</span></td><td>这个物镜还没有背景。采集一个。</td></tr>
+<tr><td><span class="lv ch">检查</span> <span class="ui path">……——考虑重新校准</span></td><td>校准已超过两周。在这张玻片上重新校准。</td></tr>
+<tr><td><span class="lv ch">检查</span> <span class="ui path">消光比……低于 80</span></td><td>在更干净的玻片上重新校准。</td></tr>
+<tr><td><span class="lv ok">OK</span> 各行</td><td>无需处理。</td></tr>
+</table></div>
+</section>
+
+<section class="card" id="run">
+<h2>采集期间与采集之后</h2>
+<div class="tablewrap"><table>
+<tr><th>如果你看到</th><th>检查</th></tr>
+<tr><td><span class="ui path">LC-PolScope 采集被拒绝：……</span></td><td>一次采集运行中必须包含全部五种状态，且曝光一致。重新应用校准。</td></tr>
+<tr><td><span class="ui">饱和摘要</span> 窗口</td><td>部分帧饱和了。参见<a href="#exposure">曝光</a>，然后用更短曝光重新校准并采集背景。</td></tr>
+<tr><td>采集后没有延迟量或取向图像</td><td>原始帧被保留了。删除任何内容之前先求助。</td></tr>
+</table></div>
+</section>
+
+<section class="card" id="images">
+<h2>图像问题</h2>
+<div class="tablewrap"><table>
+<tr><th>如果你看到</th><th>可能的原因</th></tr>
+<tr><td>拼接图上有网格图案</td><td>没有使用背景。检查 <span class="ui">可以采集了吗？</span>，采集背景后重新采集。</td></tr>
+<tr><td>每条边缘都有彩色条纹</td><td>样品在帧与帧之间移动了。采集时不要靠在实验台上。</td></tr>
+<tr><td>亮结构的读数低于预期</td><td>饱和。参见<a href="#exposure">曝光</a>。</td></tr>
+<tr><td>图像在全分辨率下正常，缩小后错误</td><td>缩小副本的显示问题。应在全分辨率下测量。</td></tr>
+</table></div>
+<p><a href="LCPolScope_Image_Workflow.html">成像</a> 在真实数据上展示了上述每一种情况。</p>
+</section>
+
+<!--lcnav--><div role="navigation" aria-label="LC-PolScope 指南" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:28px 0 10px;padding:12px 14px;border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(15,23,42,.55);font-size:13.5px;line-height:1.9;color:#cbd5e1;"><b style="color:#fff;white-space:nowrap;">LC-PolScope 指南</b><a href="LCPolScope_Birefringence.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">1. 偏振态</a><a href="LCPolScope_Concepts.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">2. 概念交互</a><a href="LCPolScope_Simulator.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">3. 我们仪器的模拟器</a><a href="LCPolScope_Settings.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">4. 设置、校准与背景</a><a href="LCPolScope_Image_Workflow.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">5. 成像与识别错误</a><a href="LCPolScope_QPSC_Walkthrough.html" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">6. 操作员手册（QPSC）</a><span aria-current="page" style="white-space:nowrap;color:#fff;font-weight:600;">7. 见此现象，查此原因</span><a href="lc-polscope/" style="white-space:nowrap;color:#7dd3fc;text-decoration:none;">8. 物理模拟器与实验指南</a></div><!--/lcnav-->
+<footer>
+威斯康星大学麦迪逊分校光学与计算仪器实验室（LOCI）。
+</footer>
+</div></body></html>
